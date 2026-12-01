@@ -7,7 +7,7 @@
 
 ## Prerequisites
 
-Complete [CONFIG.md setup](config.md#first-time-setup-e3). The PRIVATE companion must be
+Complete [configuration setup](config.md#first-time-setup). The PRIVATE companion must be
 an existing Git worktree outside this source. Fill `sec_user_agent` privately, then run
 `python scripts/verify_config.py --json`. A blank or example identity is NOT READY; a local
 ready result does not establish live SEC, market or model availability. Keep configuration,
@@ -18,7 +18,7 @@ observations and reports committed and pushed in that PRIVATE companion.
 ```bash
 SMALLCAP_RUN="$(python scripts/new_run.py --label "Synthetic research")" || exit 1
 export SMALLCAP_RUN
-REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "tools"); from _common import reports_dir; print(reports_dir())')" || exit 1
+REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "scripts"); from _common import reports_dir; print(reports_dir())')" || exit 1
 export REPORTS_ROOT
 ```
 
@@ -137,7 +137,7 @@ the existing stage function with those two CSVs; replace `<date>` with their act
 python - "${REPORTS_ROOT}/cheappass_railcar_<date>.csv" "${REPORTS_ROOT}/universe_railcar_<date>.csv" <<'PY'
 import sys
 from pathlib import Path
-sys.path.insert(0, "tools")
+sys.path.insert(0, "scripts")
 from run_theme import stage_sic_filter
 
 stage_sic_filter(Path(sys.argv[1]), Path(sys.argv[2]), "railcar", "railcar leasing")

@@ -288,7 +288,7 @@ def resolve_mktcap(
       2. SEC companyfacts shares-outstanding x last price (both must be positive).
       3. unresolved -> (None, "unresolved"); caller tags band="unknown" and flows
          the row through instead of dropping it.
-    shares_fn is injectable for selftest (avoids a network call).
+    shares_fn is injectable (avoids a network call).
     """
     if yf_mktcap is not None and yf_mktcap > 0:
         return float(yf_mktcap), "yfinance"

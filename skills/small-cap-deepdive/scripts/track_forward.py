@@ -70,7 +70,7 @@ from _output_paths import prove_output_path, prepare_output
 # v0.3.3 refactor, the scoring MATH and the P8 recall-floor audit were extracted into sibling
 # modules to shrink this orchestrator. They are re-exported below so the PUBLIC API
 # (track_forward.<symbol>) is UNCHANGED for every consumer (finalize_run ingests via
-# _build_verdicts_from_json; filter_by_sic/reference docs cite THEME_GOLD; the selftest exercises
+# _build_verdicts_from_json; filter_by_sic/reference docs cite THEME_GOLD; callers use
 # every helper by bare name). Both submodules import ONLY stdlib, never back from this module ,
 # so there is no circular import. NO behavior change.
 #   _calibration.py, Brier kernel + confidence-as-prob (P12a) + data_false_positive predicate
@@ -581,7 +581,7 @@ def _integrity_description(summary: dict) -> str:
 # WRITE-ONLY from the scorer's perspective: implied_prob, rating, and every scoring path
 # (_implied_prob_from_confidence, _brier, cmd_score, the scorecard) MUST NOT read it. It is
 # recorded-but-inert, present in the row for future per-signal calibration, load-bearing on
-# nothing today. The selftest asserts implied_prob/rating are identical with vs without it.
+# nothing today: implied_prob and rating are identical with or without it.
 # ---------------------------------------------------------------------------
 
 def _signals_snapshot(signals: dict | None) -> dict | None:

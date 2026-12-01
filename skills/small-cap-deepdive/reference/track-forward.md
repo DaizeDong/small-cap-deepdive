@@ -11,7 +11,7 @@ adds realized returns. Internal consistency of a rubric does not establish predi
 Current calibration remains unknown until supported outcomes exist.
 
 **Where the verdict log lives.** `fleet_guards.runtime.companion_resolver(source_root=...).resolve_data_dir("small-cap-deepdive")`
-selects `<companion>/data`; [CONFIG.md](config.md#discovery-convention-how-the-skill-finds-your-config-e2)
+selects `<companion>/data`; [configuration discovery](config.md#discovery)
 owns the shared DATA/CONFIG discovery order and destination checks. Uninitialized storage raises
 `DataDirNotInitialized` with setup instructions. There is no public-source fallback.
 The files are `<private data dir>/metrics/verdicts.jsonl` and

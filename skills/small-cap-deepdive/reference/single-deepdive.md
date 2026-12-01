@@ -10,7 +10,7 @@ and the report records financial evidence, rubric results and unresolved work fo
 
 ## Prerequisites
 
-Complete [CONFIG.md setup](config.md#first-time-setup-e3). Fill the SEC identity privately
+Complete [configuration setup](config.md#first-time-setup). Fill the SEC identity privately
 and run `python scripts/verify_config.py --json`. The companion must be a PRIVATE Git
 worktree outside this source. Keep configuration, observations and reports versioned
 there; a local readiness result does not establish live source availability.
@@ -20,7 +20,7 @@ Then open a run batch (start of every run) so outputs stay grouped and version-c
 ```bash
 SMALLCAP_RUN="$(python scripts/new_run.py --label "Synthetic research")" || exit 1
 export SMALLCAP_RUN
-REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "tools"); from _common import reports_dir; print(reports_dir())')" || exit 1
+REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "scripts"); from _common import reports_dir; print(reports_dir())')" || exit 1
 export REPORTS_ROOT
 ```
 
@@ -153,7 +153,7 @@ remains unknown and cannot establish a clear result. Check source completion bef
 ## Troubleshooting
 
 **EDGAR 403:** Check the selected private `config.json` and replace any blank or example
-`sec_user_agent` with the required real identity. Follow [CONFIG.md](config.md); local
+`sec_user_agent` with the required real identity. Follow [configuration](config.md); local
 validation alone does not prove SEC acceptance.
 
 **CIK unresolved:** Verify the ticker and CIK against a current issuer-identity source and

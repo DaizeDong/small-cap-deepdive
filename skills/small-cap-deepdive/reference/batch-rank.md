@@ -22,7 +22,7 @@ The default reports directory combines that companion's output directory with th
   ...
 ```
 
-Install `scripts/requirements.txt` and follow [CONFIG.md](config.md#secrets--pii-mode-b-e6)
+Install the repository `requirements.txt` and follow [secrets and PII](config.md#secrets-and-pii)
 for PRIVATE storage. Ranking checks destination paths only, without invoking Git, `gh`
 or the network. Filesystem aliases and destinations outside a Git worktree are refused.
 

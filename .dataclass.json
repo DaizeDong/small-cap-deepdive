@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Every path in a public skill repo belongs to exactly one class (Skill Repo Spec v1 s9).",
+    "Every path in a public skill repo belongs to exactly one class.",
     "TOOL    = code, SKILL.md, docs. Public, hand-written, contains no data.",
     "FIXTURE = tests and examples. Public, but SYNTHETIC and produced by tools/make_fixtures.py.",
     "DATA    = anything a real run produced. Versioned in the PRIVATE companion, never here.",
@@ -101,8 +101,6 @@
   "_data_home": "<companion>/data/ of the PRIVATE small-cap-deepdive-config companion beside this repository (override with $SMALL_CAP_DEEPDIVE_CONFIG or $SMALL_CAP_DEEPDIVE_DATA_DIR); no home-directory location. New verdicts go to metrics/verdicts.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl (for example node-a.jsonl), one lane per machine, folded into metrics/verdicts.jsonl on the primary.",
   "tool": [
     "docs/diagrams/workflow-en.dot",
-    "docs/diagrams/workflow-cn.dot",
-    "docs/diagrams/workflow-en.png",
-    "docs/diagrams/workflow-cn.png"
+    "docs/diagrams/workflow-en.png"
   ]
 }

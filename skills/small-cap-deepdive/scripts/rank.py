@@ -399,7 +399,7 @@ def funnel_line(stats: dict, survivors: int) -> str:
 
 def rank_frame(df: pd.DataFrame) -> pd.DataFrame:
     """Apply the ranking rule: AVOID (rating_score<=1) OR kill-flag>=2 sinks to the bottom;
-    survivors order by rating_score * confidence. Pure function — used by main() and selftest."""
+    survivors order by rating_score * confidence. Pure function used by main()."""
     df = df.copy()
     if len(df) == 0:
         for col in ("ticker", "rating", "insider"):

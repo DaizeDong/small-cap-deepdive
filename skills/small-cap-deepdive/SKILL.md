@@ -7,152 +7,101 @@ allowed-tools: Read, Glob, Grep, Bash, Agent, Skill, WebSearch, WebFetch
 # small-cap-deepdive
 
 Research neglected small-cap equities through deterministic SEC retrieval, mechanical risk
-checks and evidence-based judgment. Choose an entry below and use its runbook for commands.
-Outputs are company reports or ranked candidates for human due diligence.
+checks and evidence-based judgment. Outputs are company reports or ranked candidates for human
+due diligence; the user makes the investment decision. Run every command below from this
+skill's directory (the one holding this file).
 
----
+## Invariants
 
-## World-View (read before interpreting any output)
+Read [cognitive priors](reference/cognitive-priors.md) before interpreting any output.
 
-Read [cognitive priors](reference/cognitive-priors.md) before interpreting results. Low coverage
-does not establish undervaluation; theme popularity does not establish a return opportunity.
-The cited thematic-ETF findings and base-rate table require population-matched verification
-before use. Consistent screening is a design objective, not proof of predictive performance.
-Report the observed scope and missing work even when no candidate reaches score 4.
+1. **Data and judgment are separate.** Python retrieves and parses filings and computes
+   financials and mechanical eligibility (`buy_eligible`); the judgment layer applies the rubric
+   to that JSON and never recalculates a financial value. Scripts output data, never conclusions
+   ([mechanical checks](reference/mechanical-checks.md)).
+2. **One procedure for every candidate.** The same kill-flags, gates, rubric and disconfirmation
+   search apply to each admitted company. T3 company-sourced evidence cannot support a BUY.
+3. **Coverage is stated, never assumed.** Claim complete coverage only with a dated population,
+   retrieval scope and completion receipts; keep caps, missing pages, failed stages and model
+   abstentions visible. Zero qualifying candidates is a valid result when reported with its
+   scope; it does not prove the theme has no opportunity.
+4. **Diagnostics never drive the rating.** P15 to P17 signals live in the top-level `signals`
+   namespace; valuation, `buy_eligible` and the BUY trigger read none of them
+   ([data sources](reference/data-sources.md)). Trajectory and peak-contamination vetoes can only
+   downgrade BUY to WATCH ([valuation](reference/valuation.md)).
+5. **Each rule has one home.** Methodology lives in `reference/*.md` (the rubric owns every
+   rating rule); this file routes. Change a rule in its home. Before adding a rule or tool, ask
+   whether it moves output closer to truth or only makes the narrative more convincing.
+6. **Low coverage is not undervaluation, and theme popularity is not a return opportunity.**
+   Consistent screening is a design objective, not proof of predictive performance.
 
-[PHILOSOPHY.md](PHILOSOPHY.md) defines the data/judgment boundary and reference ownership.
-The user makes the investment decision.
+## Entry Workflows
 
----
+Research entries (1, 2 and 4) open a batch before the first acquisition call, so one run's
+files stay together:
 
-## Four Entry Workflows
+```bash
+SMALLCAP_RUN="$(python scripts/new_run.py --label "Synthetic research")" || exit 1
+export SMALLCAP_RUN
+REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "scripts"); from _common import reports_dir; print(reports_dir())')" || exit 1
+export REPORTS_ROOT
+```
 
-> **Open a batch for research entries.** Before the first acquisition call, open a
-> timestamped batch so this run's candidates / cheappass / deepdive / valuation / report files
-> stay together and runs stay comparable across skill versions:
-> ```bash
-> SMALLCAP_RUN="$(python scripts/new_run.py --label "Synthetic research")" || exit 1
-> export SMALLCAP_RUN
-> REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "tools"); from _common import reports_dir; print(reports_dir())')" || exit 1
-> export REPORTS_ROOT
-> # Outputs use this absolute PRIVATE directory with a _run.json manifest.
-> ```
-> Leaving `SMALLCAP_RUN` unset uses the unbatched PRIVATE reports root. Expand `REPORTS_ROOT` to its absolute value before handing any output path to another agent.
->
-> Concurrency and SIC sidecar ownership: [discovery contract](reference/discovery-engine.md#sidecar-isolation).
+Without `SMALLCAP_RUN` the unbatched PRIVATE reports root is used. Expand `REPORTS_ROOT` to its
+absolute value before handing a path to another agent. Concurrency and SIC sidecar ownership:
+[discovery contract](reference/discovery-engine.md#sidecar-isolation).
 
-### Entry 1, `theme <主题>` (thematic universe screen)
+### Entry 1, `theme <主题>` (Thematic Universe Screen)
 
 **Use when:** you have an investment theme and want a ranked shortlist of small-cap pure-plays.
+**Load** [theme-run.md](reference/theme-run.md) for commands, the Workflow host contract and
+troubleshooting.
 
-**Natural-language orchestration (requires a configured Workflow host for bound stage completion):**
+1. `scripts/run_theme.py --theme "<逗号分隔关键词>" --slug <slug>` runs universe enumeration
+   (`discover.py`, EDGAR full-text search; the SIC reverse-recall floor is opt-in via
+   `discover.py --sic-reverse`), mechanical de-risk (`cheap_pass.py`) and Gate 1 SIC tagging,
+   and writes `candidates_<slug>.json` plus `gate2_request.json`. Cheap-pass rejects a connected
+   current going-concern and substantial-doubt assertion, two or more kill-flags, a cash-burn
+   rejection or a `kill` concentration; a lone death-spiral or material-weakness flag survives
+   but blocks BUY.
+2. **Gate 2 (mandatory).** Run `workflows/theme-fit-gate.js` through the configured Workflow host
+   on every Gate 1 survivor, then ingest with `run_theme.py --gate2-request <request>
+   --gate2-result <result>`. Only `misrecall` is dropped.
+3. **Deep-dive.** `scripts/deepdive_data.py --candidates <candidates_gate2_survivors.json>`, then
+   `--prepare-fanout <survivors> --verdict-date <YYYY-MM-DD>` and run
+   `workflows/deepdive-fanout.js` through the host; ingest with `--fanout-request <request>
+   --fanout-result <result>`. Each agent applies the [judgment rubric](reference/judgment-rubric.md)
+   preamble first. The JavaScript files need host functions; without a host result the stage
+   stays incomplete.
+4. **Rank.** `scripts/rank.py --slug <slug>`; report gate survival, kill-flag eliminations,
+   score distribution, top candidates and explicit coverage gaps.
 
-1. **Stages 1 to 3 in one driver.** Run `scripts/run_theme.py --theme "<逗号分隔关键词>" --slug <slug>`.
-   It shells `discover.py`, then `cheap_pass.py`, then applies Gate 1 inline, and writes
-   `candidates_<slug>.json`. Run the three by hand only when you need to vary a stage; the
-   sub-steps below describe what each one does and what it is allowed to do.
+### Entry 2, `ticker <代码> [--theme X]` (Single-Company Deep-Dive)
 
-   1a. **Universe enumeration.** `scripts/discover.py --theme "<关键词>" --out-slug <slug>` queries SEC
-   EDGAR full-text search and returns candidate tickers. This over-recalls by design, expect
-   hundreds of results. **The SIC reverse-recall floor is opt-in and `run_theme.py` does NOT
-   request it:** pass `--sic-reverse` to `discover.py` yourself for a theme that has dedicated SIC
-   code(s) in `filter_by_sic.THEME_SIC`, and the FTS recall is UNIONed with a full EDGAR
-   browse-by-SIC enumeration of those codes (P8). For a theme with no dedicated SIC the flag is a
-   no-op.
+**Use when:** you have one ticker and want a falsifiable deep-dive report. **Load**
+[single-deepdive.md](reference/single-deepdive.md).
 
-   1b. **Mechanical de-risk.** `scripts/cheap_pass.py --universe <universe_csv> --out-slug <slug>`
-   marks `rejected` for a connected current going-concern and substantial-doubt assertion,
-   two or more counted kill-flags, a cash-burn rejection, or a `kill` concentration.
-   A lone death-spiral or material-weakness flag survives this screen but blocks BUY under
-   the judgment rubric. Rejected names never reach Gate 1 or the deep-dive.
+1. **De-risk first.** Save a one-company universe in the run directory and run
+   `scripts/cheap_pass.py --universe <path>`. If `rejected` is true, report the reason and stop.
+   Exit 2 means partial, unavailable or invalid work: inspect coverage before proceeding.
+2. **Data pull.** `scripts/deepdive_data.py --ticker <代码> --cik <verified-CIK>`; standalone
+   input stays `unbound_single_input` and partial.
+3. **Judgment.** Apply the full rubric. The preamble has four required steps: base rates from
+   cognitive priors, a disconfirmation WebSearch, a staleness check, and
+   `python scripts/valuation.py --json <deepdive_json> --ticker <代码>` (record `mos_basis`, the
+   MoS fields, `buy_eligible` and `buy_ineligible_reasons`). Nothing else runs valuation; a
+   rating without it has no margin of safety.
+4. **Output.** Dimension scores, evidence tier per claim, kill-flag detail, disconfirmation
+   findings and a composite rating with the hard-rule ceilings applied.
 
-   1c. **Gate 1, SIC coarse review.** Applied **inline by `run_theme.py`**, which imports
-   `filter_by_sic.sic_classify` as a library and tags each survivor `sic_tier`.
-   `scripts/filter_by_sic.py` is a library with no CLI, never a pipeline step.
+### Entry 3, `rank` (Re-Rank Existing Scored Outputs)
 
-2. **Gate 2, LLM theme-fit (mandatory, see next section).** Run the LLM theme-fit gate on every
-   Gate 1 survivor (both `sic_tier="keep"` and `sic_tier="review"`) to classify each as
-   `pure_play / partial / misrecall`. Drop `misrecall`. Retain `pure_play` and `partial` for
-   deep-dive. Gate 2 is the only gate in the theme flow that removes a company for theme-fit.
+**Use when:** scored reports exist and need re-sorting without new discovery or deep-dive.
+**Load** [batch-rank.md](reference/batch-rank.md). Run
+`scripts/rank.py [--slug <slug>] [--input <dir>] --output <fresh-ranking-name>.md` with a new
+basename each time, and report kill-flag eliminations and coverage gaps.
 
-3. **Deep-dive.** Ingest the bound Gate-2 host result with `run_theme.py --gate2-request`
-   and `--gate2-result`, then run `scripts/deepdive_data.py --candidates <candidates_gate2_survivors.json>` to retrieve
-   the full financial series, insider trade record, and disclosure timeline. Spawn one Agent per
-   candidate, instructing it to apply the 7-dimension scorecard from `reference/judgment-rubric.md`,
-   preamble first (base-rate anchor + disconfirmation search + staleness check + the
-   `scripts/valuation.py` run) before any scoring.
-
-4. **Rank.** Run `scripts/rank.py` on the scored outputs to produce the ranked shortlist.
-   Report includes: gate survival counts, kill-flag eliminations, score distribution,
-   top candidates with dimension scores, and explicit coverage gaps.
-
-**Workflow request contract:** `run_theme.py` emits `gate2_request.json`; use
-`--prepare-gate2 <candidates>` only when preparing an existing artifact without a request.
-Pass the request as `args` through the configured Workflow host, preserve its full result,
-and ingest it with `--gate2-request <request> --gate2-result <result>`.
-After data pull, `deepdive_data.py --prepare-fanout <survivors> --verdict-date <YYYY-MM-DD>`
-prepares `deepdive_request.json`. Run that request through the host and ingest its result
-with `--fanout-request <request> --fanout-result <result>`. Keep all artifacts and receipts.
-The JavaScript files require host functions and cannot run as direct Node scripts.
-Without a host result the stage remains incomplete. See `reference/theme-run.md`.
-
----
-
-### Entry 2, `ticker <代码> [--theme X]` (single-company deep-dive)
-
-**Use when:** you have a specific ticker and want a rigorous, falsifiable deep-dive report.
-Optionally pass `--theme X` to anchor the theme-fit scoring.
-
-**Natural-language orchestration:**
-
-1. **Mechanical de-risk first.** Save a one-company universe in the private run directory, then run
-   `scripts/cheap_pass.py --universe <path-to-json-or-csv>`. JSON must be a list of objects with
-   `ticker`, `cik` and `name` keys; CSV also requires boolean `smallcap_candidate`. Event rows may
-   retain blank ticker/CIK values; optional `mktcap` and `price` values must be numeric. Use the
-   returned `rejected` field: if true, report the reason and stop before full deep-dive; a single
-   risk flag does not necessarily reject a company. Exit 0 means the requested work is
-   complete; exit 2 means partial, unavailable or invalid, so inspect coverage before proceeding.
-   Nonempty manual input without its `<artifact>.stage.json` completion receipt remains partial;
-   empty input without completion evidence is unavailable. Keep each artifact with its receipt,
-   and use a new run output when a paired receipt already exists.
-
-2. **Data pull.** Run `scripts/deepdive_data.py --ticker <代码> --cik <verified-CIK>` to retrieve
-   financial series, insider trades, filing timeline and kill-flag detail. Standalone input
-   retains `unbound_single_input`; inspect its partial status and exit code rather than
-   counting it as a completed theme pipeline.
-
-3. **Judgment pass.** Apply the 7-dimension scorecard from `reference/judgment-rubric.md` in full.
-   Required preamble, all four steps: (a) state the reference-class base rates from
-   `reference/cognitive-priors.md`; (b) run disconfirmation WebSearch; (c) check data staleness;
-   (d) run `python scripts/valuation.py --json <deepdive_json> --ticker <代码>` and record `mos_basis`,
-   the MoS fields, `buy_eligible` and `buy_ineligible_reasons`. Nothing else in the pipeline runs
-   it, and a rating without it has no margin of safety.
-
-4. **Output.** Single-company report with dimension scores, evidence tier per claim, kill-flag
-   detail, disconfirmation findings, and a composite rating with the hard-rule ceilings applied
-   (`reference/judgment-rubric.md §Rating Hard-Rules`).
-
-**Optional Workflow host:** one company may use the same bound survivor/request/result
-contract as a batch. A raw one-row candidate array is not an accepted request.
-See `reference/single-deepdive.md` for the standalone boundary.
-
----
-
-### Entry 3, `rank` (re-rank existing scored outputs)
-
-**Use when:** you have scored company reports and want to re-sort them without repeating
-discovery or deep-dive. Ranking is optional for a single-company report.
-
-**Natural-language orchestration:**
-
-1. Select the existing scored report directory and its active run or explicit `--input`.
-   Re-ranking uses that directory and does not require allocating a new research batch.
-2. Run `scripts/rank.py [--slug <slug>] [--input <dir>] --output <fresh-ranking-name>.md` to produce a ranked table. Choose a new basename for every re-rank; existing artifacts are preserved.
-3. Report the ranking with kill-flag eliminations and explicit coverage gaps.
-
----
-
-### Entry 4, `events <spinoffs|insider-clusters>` (event-driven discovery)
+### Entry 4, `events <spinoffs|insider-clusters>` (Event-Driven Discovery)
 
 **Use when:** you want to hunt for mis-priced small-caps via a structural catalyst rather than a
 theme keyword.  Two event axes are supported; both are structurally high-precision (no
@@ -204,8 +153,6 @@ theme-fit gate needed, form-type enumeration replaces keyword over-recall):
 
 5. **Output.** Ranked shortlist per `scripts/rank.py --slug event_<mode>`.
 
----
-
 ## Two-Stage Precision Gate (Mandatory in Theme Flow)
 
 Theme runs must complete both stages in order. Gate 1 tags SIC context and forwards every
@@ -218,8 +165,6 @@ union, the 1000-hit FTS cap, sidecar isolation, keyword design and coverage limi
 bound request/host/result sequence in [theme-run.md](reference/theme-run.md); an unbound
 classification list does not complete the stage. Ticker and event entries do not use these
 theme gates.
-
----
 
 ## Rating Hard-Rules
 
@@ -234,22 +179,14 @@ The 7-dimension scorecard does not by itself produce the rating. Its total is a 
 of the 7 dimension scores (no per-dimension weights exist in the repo), reported as a /35 diagnostic
 summary or rescaled 1 to 5 with one decimal, with ties broken by Dimension 1 (financial quality).
 
----
-
 ## Environment Prerequisites
 
-Follow [CONFIG.md setup](reference/config.md#first-time-setup-e3) before running tools. The selected
-PRIVATE companion must be an existing Git worktree outside this source. Set its
-`sec_user_agent`, then run `python scripts/verify_config.py --json`; blank or example identity
+Follow the [configuration setup](reference/config.md#first-time-setup) before running scripts.
+The selected PRIVATE companion must be an existing Git worktree outside this source. Set its
+`sec_user_agent`, then run `python scripts/verify_config.py --json`; a blank or example identity
 is NOT READY. This checks local prerequisites, not live provider or model availability.
-
-Configuration and tracking use the same resolver. Alternate profiles require separate
-PRIVATE worktree roots. The runtime accepts the documented configuration keys and scalar
-environment overrides; it has no generic `--config` flag or inline JSON configuration.
-Keep configuration and DATA versioned privately. [CONFIG.md](reference/config.md) also defines output
-artifact ownership and retention.
-
----
+Configuration, reports and tracking use the same resolver; there is no generic `--config` flag.
+Companion artifacts and their retention are declared in the repository's `storage.contract.json`.
 
 ## Data-Source Reuse
 
@@ -274,11 +211,10 @@ Full routing guide, rate-limit discipline, blind spots, and anti-recursion rule:
 - **yfinance / openinsider:** convenience layers for market data and insider trades respectively.
   Both are free but fragile, label sources accordingly in reports.
 
----
+## Track-Forward Calibration
 
-## Track-forward (Phase 6, Calibration Feedback Loop)
-
-Record every deep-dive verdict in the initialized PRIVATE companion. Follow
+Record every deep-dive verdict in the initialized PRIVATE companion; `--record` appends to this
+machine's lane and any rewrite folds the lanes into the full ledger. Follow
 [track-forward.md](reference/track-forward.md) for recording, scoring, scorecards, review
 receipts and the IWM benchmark. The resolver must never fall back to this public source.
 

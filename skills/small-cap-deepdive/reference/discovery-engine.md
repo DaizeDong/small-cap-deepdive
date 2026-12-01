@@ -59,7 +59,7 @@ imports it.
 
 **SIC missing -> keep for LLM:** Retain companies without a SIC code and pass them to Gate 2. A missing or unusual classification does not establish that the operating business falls outside the theme.
 
-Review these defaults for each theme, including whether 737x needs additional review for a software theme. The config key is **`sic_hard_exclude`** (`string[]` of SIC prefixes); there is no key named `sic_exclusion_blocks`. It is global, with no per-theme override: to run a theme against a different list, select a separate PRIVATE worktree root whose `config.json` sets its own `sic_hard_exclude`. Follow [CONFIG.md](config.md#switching-between-two-configs-hot-swap-e5) so higher-priority DATA or CONFIG selectors do not override it.
+Review these defaults for each theme, including whether 737x needs additional review for a software theme. The config key is **`sic_hard_exclude`** (`string[]` of SIC prefixes); there is no key named `sic_exclusion_blocks`. It is global, with no per-theme override: to run a theme against a different list, select a separate PRIVATE worktree root whose `config.json` sets its own `sic_hard_exclude`. Follow [switching between configs](config.md#switching-between-configs) so higher-priority DATA or CONFIG selectors do not override it.
 
 ### SIC reverse-recall floor
 

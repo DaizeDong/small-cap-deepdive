@@ -56,7 +56,7 @@ def _price_returns(ticker: str, price_fn=None) -> dict:
     """Trailing 6m / 12m total return from yfinance (dividend-adjusted if available).
 
     Returns {price_return_6m, price_return_12m, price_source, price_error?}. Each return is
-    a fraction (0.10 == +10%) or None. price_fn is injectable for selftest so no network
+    a fraction (0.10 == +10%) or None. price_fn is injectable so no network
     call is made there; it must return a list of (date, adj_close) ascending, or None.
     """
     out = {"price_return_6m": None, "price_return_12m": None, "price_source": None}
@@ -284,7 +284,7 @@ def _recent_13d_13g(cik, lookback_days: int = 540, http_fn=http_get) -> list[dic
 def _short_interest(ticker: str, si_fn=None) -> dict:
     """FINRA short interest if reachable, else null with an explicit staleness_note.
 
-    Returns {short_interest_pct, short_trend, staleness_note}. si_fn injectable for selftest;
+    Returns {short_interest_pct, short_trend, staleness_note}. si_fn injectable;
     when it (or the live pull) is unavailable, short fields are null and labeled stale — never
     a hard failure. FINRA short interest is bi-monthly, so even when present it is ALWAYS stale
     relative to today; we say so explicitly.
@@ -338,7 +338,7 @@ def compute_signals(ticker: str, cik, deepdive_derived: dict,
     top-level "signals" key, a SIBLING of "derived" — never inside derived, and never read
     by valuation / buy_eligible / the BUY trigger.
 
-    price_fn / http_fn / si_fn are injectable for selftest (no network).
+    price_fn / http_fn / si_fn are injectable (no network).
     """
     signals: dict = {}
     errors = []

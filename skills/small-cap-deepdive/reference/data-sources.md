@@ -129,8 +129,10 @@ use these observations as labeled T2 context, and `track_forward` retains snapsh
 future per-signal Brier calibration. They cannot originate or increase a BUY rating.
 
 P16 and P17 are computed by `scripts/signals.py` and written by `scripts/deepdive_data.py`.
-P15 is gathered by the agent through available session tools. The design rationale is in
-[PHILOSOPHY.md](../PHILOSOPHY.md#operationalizing-the-diffusion-thesis--让信息扩散论点落地).
+P15 is gathered by the agent through available session tools. Static trailing-FCF valuation
+cannot tell improving fundamentals from a declining business with a high historical yield; these
+signals record that difference without letting it touch eligibility. A snapshot never proves a
+signal predicts returns; giving one an eligibility role needs a separately reviewed method change.
 
 ### P16, Fundamental-vs-Price divergence (programmatic, `scripts/signals.py`)
 

@@ -49,9 +49,8 @@ from _cash_flow_evidence import paired_annual_sum_evidence
 # cheap_pass imports _extract_concentration / _concentration_flag; etc.). NO behavior change.
 #   _deepdive_concepts.py, XBRL companyconcept fetchers + concept-cascade constants + IFRS merge.
 #   _deepdive_flags.py, derived-flag computations (concentration / trajectory / debt guards / ...).
-# Their shared evidence/completion helpers never import this orchestrator. The selftest
-# monkeypatches _deepdive_concepts._one_concept (via the
-# _dc alias), the single fetcher every concept/flag helper resolves through.
+# Their shared evidence/completion helpers never import this orchestrator. _deepdive_concepts._one_concept
+# (via the _dc alias) is the single fetcher every concept/flag helper resolves through.
 import _deepdive_concepts as _dc
 from _deepdive_concepts import (
     FACTS, DEI_FACTS, IFRS_FACTS, SEC_COMPANY_TICKERS_URL,
@@ -425,7 +424,7 @@ def _yf_second_source(ticker: str) -> dict | None:
     null .info). NEVER raises, NEVER blocks the deepdive — an absent second source must leave
     cross_source_checked=False (see _cross_source_check). Tries Ticker(t).info first, then the
     .balance_sheet / .financials frames, then .get_shares_full, taking the latest non-null.
-    Injected into pull() via yf_fn so the selftest is network-free.
+    Injected into pull() via yf_fn.
     """
     if not ticker:
         return None

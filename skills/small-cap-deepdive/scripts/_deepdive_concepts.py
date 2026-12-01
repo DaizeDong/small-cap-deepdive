@@ -3,8 +3,7 @@
 Concept constants, taxonomy merge helpers, and the SEC ticker cache are re-exported by
 deepdive_data. I01 completion comes from filter_by_sic without importing the orchestrator.
 
-The generic financial-series fetcher `_one_concept` is the monkeypatch point used by
-deepdive_data's selftest. Historical market caps use `instant_share_evidence`, which
+The generic financial-series fetcher `_one_concept` is the single fetch point. Historical market caps use `instant_share_evidence`, which
 retains raw units, conflicting counts and request diagnostics before selection.
 """
 from __future__ import annotations

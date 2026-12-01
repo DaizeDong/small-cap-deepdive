@@ -1,4 +1,4 @@
-// Public workflow documentation. Render with: python docs/diagrams/render.py
+// README workflow diagram. Render with skill-smith: python <skill-smith>/tools/render_diagrams.py <this repo>
 digraph workflow {
   graph [rankdir=LR, bgcolor="white", fontname="Arial", pad=0.18,
          nodesep=0.35, ranksep=0.30, splines=polyline];

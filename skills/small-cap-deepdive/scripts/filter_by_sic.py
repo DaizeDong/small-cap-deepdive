@@ -317,8 +317,7 @@ def theme_sics(theme: str, mapping: dict[str, list[str]] | None = None) -> list[
 def _parse_browse_edgar(html: str) -> list[dict]:
     """Extract {cik, name, sic} rows from a browse-edgar getcompany HTML page.
 
-    Pulled out as a pure function so the selftest can exercise the parser on a fixture
-    without any network call. CIK is normalized to the no-leading-zero string used by
+    A pure function with no network call. CIK is normalized to the no-leading-zero string used by
     the rest of the pipeline (matches discover.fts_search, which stores CIK as a plain
     digit string).
     """
@@ -387,8 +386,8 @@ def enumerate_sic(sic: str, forms: str = "10-K", max_pages: int = 20,
 
     Pages through browse-edgar getcompany?SIC=<sic>&start=<n> until raw page
     evidence indicates a short page. Each row is {cik, name, sic, recall_channel:
-    "sic_reverse"}. fetch is injectable (defaults to _common.http_get) so the selftest
-    can run offline with a fixture. Network errors break the loop (best-effort floor;
+    "sic_reverse"}. fetch is injectable (defaults to _common.http_get).
+    Network errors break the loop (best-effort floor;
     we never crash the run for a recall add-on).
     """
     if max_pages < 1 or count < 1 or sleep < 0:
