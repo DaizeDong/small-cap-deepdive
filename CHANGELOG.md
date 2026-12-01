@@ -2,68 +2,25 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-01
+
+Changes since `7e02b73`; earlier history is in git.
 
 ### Changed
-- `track_forward.py --record` appends to this machine's lane `data/metrics/verdicts.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl` (for example `node-a.jsonl`) instead of rewriting `verdicts.jsonl`; an unset id fails. Readers merge the full ledger with every lane. `--score`, `--backfill`, `--adjudicate` and `--scorecard` refuse on the secondary machine (`CLAUDE_MACHINE_ROLE=secondary`); on the primary their rewrite folds the lanes into `verdicts.jsonl` and deletes each lane it read whose size has not changed. `tools/machine_role.py` reads the role and id from the process environment and `HKCU\Environment`.
+
+- The skill lives in `skills/small-cap-deepdive/` with `SKILL.md`, `reference/`, `scripts/` and `workflows/`; run commands from that directory. The theme, single-ticker and re-rank runbooks are reference files, configuration is documented in `reference/config.md`, and `requirements.txt` sits at the repository root.
+- Configuration, reports and verdict tracking resolve one PRIVATE companion through the installed `fleet_guards.runtime.companion_resolver`: `SMALL_CAP_DEEPDIVE_DATA_DIR`, then `SMALL_CAP_DEEPDIVE_CONFIG`, then a sibling `small-cap-deepdive-config`. There is no home-directory location and no in-repo fallback; a blank SEC identity is NOT READY, and the EDGAR cache lives in the companion.
+- Writers check each destination by path only: inside a Git worktree separate from the tool source, with no links, hardlinks or Git metadata components.
+- `track_forward.py --record` appends to this machine's lane `data/metrics/verdicts.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl`; readers merge the full ledger with every lane, and `--score`, `--backfill`, `--adjudicate` or `--scorecard` on either machine folds the lanes into `verdicts.jsonl`.
+- Financial calculations keep dated evidence, compatible annual periods and units; missing inputs stay unavailable. Discovery and theme-fit stages carry scope and completion receipts, Gate 1 forwards both SIC tiers, and screening admission follows `cheap_pass.rejected`. Finalization and ranking never overwrite existing artifacts.
+- `SKILL.md` opens with the skill's invariants (data and judgment separation, one procedure per candidate, stated coverage, firewalled diagnostics).
 
 ### Removed
-- The two `external-migration-*` storage declarations for the retired trend database snapshot and its recovery note, and the CONFIG.md hold paragraph. The companion no longer carries `trend-pulse/`.
-- The `SMALL_CAP_DEEPDIVE_CONFIG_DIR` alias. `SMALL_CAP_DEEPDIVE_CONFIG` names the companion root everywhere the docs, setup hints and doctor used the old spelling.
-- The guards and style submodules, the gate workflows (pii-guard, dash-guard, doc-contract, load-budget) and fleet-sync. `.githooks` forwards to the local fleet-guards and fleet-style checkouts named by `git config fleet.guards` and `fleet.style` and blocks when either is unset or missing; commits also run the dash check on added lines. `tools/_common.py` resolves the companion through the installed `fleet_guards.runtime.companion_resolver` (`pip install -e "$(git config --get fleet.guards)"`).
-- The pytest suite (`tests/`, `pytest.ini`). Confirmed-working features keep no tests; the tool `--selftest` commands remain.
-- Runtime PRIVATE proof. `tools/_output_paths.py` no longer loads Guards `prove_private_companion` or `storage_contract.authorize_artifact_write`, and no writer reads visibility receipts or runs Git/`gh` to inspect remotes. Destinations are checked by path only: no links, hardlinks or Git metadata, outside the tool source, inside a separate Git worktree. An unresolved companion still fails and there is no in-repo fallback. Commit-time hooks and CI keep enforcing PRIVATE publication. Proof-only tests (SSH alias, visibility, remote routes, artifact ownership) and their generators were removed.
-- The repeat path checks the proof left behind. `prepare_output` checks once and then creates parents (no second check after `mkdir`); `init_config` and the verdict ledger no longer recheck the destination after the staged write; the unused `artifact_id` parameter is gone from `authorize_output` and `prepare_output`.
 
-### Configuration and storage contracts
-
-- Configuration, reports and tracking share DATA/CONFIG discovery, root-only PRIVATE
-  profiles and source-owned artifact admission. Blank SEC identity is NOT READY;
-  missing configuration or destination proof stops writes. The default report root is
-  companion-relative `./reports/smallcap`.
-- Remove the public-source configuration fallback and seal `reference/config.json` in
-  `.dataclass.json`. Initialization and verification refuse public-source destinations;
-  setup, selector precedence and retention now have one current contract in [CONFIG.md](CONFIG.md).
-- Declare imported ledger and scorecard files separately from two bounded migration
-  recovery inputs; recovery snapshots cannot become live ledger data.
-
-### Evidence, workflow and documentation
-
-- Financial calculations retain dated evidence, compatible annual periods and units.
-  Missing inputs remain unavailable; debt and lease evidence constrain EV and NAV.
-- Discovery and theme-fit stages require scope and completion receipts. Gate 1 retains
-  both SIC tiers; the `sic_tier != "drop"` filter currently removes nothing. Screening
-  admission follows `cheap_pass.rejected`, not the presence of an individual risk flag.
-- Finalization and ranking preserve existing artifacts. Tracking separates unavailable
-  outcomes from measured returns, review coverage and calibration. A zero-BUY result
-  or populated report alone establishes no predictive advantage.
-- Both READMEs explain conservative evidence requirements and the four entry modes.
-  Matching color PNG diagrams retain Graphviz sources and the rendering helper in
-  `docs/diagrams/`, including theme-only checks and optional ranking.
-- Consolidate shared configuration, discovery, tracking and diagnostic guidance in their
-  authoritative documents. Keep English and Chinese rationale aligned and distinguish
-  current implementation from historical observations and planned work.
-
-### Prior documentation-check evidence
-
-A previous P7 pass reported duplicated prose falling from 5.82% to 0.27% against an
-unchanged 2.0% budget, starting with 185 of 3181 SKILL shingles also present in references.
-No directory was excluded. These are results for that earlier snapshot, not the current
-candidate. The change established reference ownership, corrected contradictory Gate-1
-removal guidance, and retained Chinese rationale rather than relying on an English-only path.
-
-### Historical navigation
-
-Numbered releases retain their original observations and dates. Their research paths are
-historical locations, not files supplied by the current public tool:
-
-| Historical reference | Current reading path |
-|---|---|
-| `docs/backtest-2026-06/ROOT_CAUSE_AND_DERISK_EDGE.md` and its study directory | Real-run research remains private; [evidence status](docs/evidence-status.md) defines current evidence limits. |
-| `docs/coverage-test-2026-06-20/` and `docs/optimization-campaign-2026-06/` | Historical campaign locations, unavailable as current public artifacts. Read [evidence status](docs/evidence-status.md). |
-| Planned v0.3.4 ROADMAP section cited in 0.3.3 | [Financial and forensic evidence](ROADMAP.md#financial-and-forensic-evidence) describes remaining review and validation work. |
-
-Navigation updates do not rerun or revalidate historical measurements.
+- Every `--selftest` mode and the pytest suite; `filter_by_sic.py` and `signals.py` are libraries with no CLI.
+- The backtest harness (`backtest.py`, `backtest_returns.py`, `_pit_universe.py`) and the 2026-06 research scripts.
+- The `SMALL_CAP_DEEPDIVE_CONFIG_DIR` alias and the trend-pulse storage declarations.
+- `PHILOSOPHY.md`, `ROADMAP.md`, `README_CN.md`, `CONFIG.md` and the `secrets/` placeholder directory.
 
 ## [0.3.3] - 2026-06-24
 
