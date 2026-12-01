@@ -4,11 +4,11 @@
   "configuration": "settings",
   "rationale": "Native settings govern supported runtime behavior; storage initialization and live capability acceptance are separate checks.",
   "documentation": [
-    "CONFIG.md"
+    "skills/small-cap-deepdive/reference/config.md"
   ],
   "settings": {
-    "schema_document": "CONFIG.md",
-    "discovery_document": "CONFIG.md",
+    "schema_document": "skills/small-cap-deepdive/reference/config.md",
+    "discovery_document": "skills/small-cap-deepdive/reference/config.md",
     "environment": "SMALL_CAP_DEEPDIVE_CONFIG",
     "aliases": [
       "SMALL_CAP_DEEPDIVE_DATA_DIR"
@@ -23,14 +23,14 @@
       "sec_user_agent"
     ],
     "initializer": {
-      "path": "scripts/init_config.py",
+      "path": "skills/small-cap-deepdive/scripts/init_config.py",
       "args": [
         "--out",
         "{output}"
       ]
     },
     "doctor": {
-      "path": "scripts/verify_config.py",
+      "path": "skills/small-cap-deepdive/scripts/verify_config.py",
       "args": [
         "--json"
       ]

@@ -94,7 +94,7 @@
     "reference/config.json"
   ],
   "fixture": [
-    "reference/config.example.json",
+    "skills/small-cap-deepdive/scripts/config.example.json",
     "metrics/verdicts.jsonl.example",
     "metrics/scorecard.md.example"
   ],
