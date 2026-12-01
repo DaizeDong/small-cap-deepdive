@@ -108,6 +108,21 @@
       }
     },
     {
+      "artifact_id": "edgar-cache",
+      "path_pattern": "data/edgar-cache/**",
+      "purpose": "Local edgartools HTTP cache of SEC responses",
+      "schema": "edgartools cache layout",
+      "producer": "tools/_common.py through edgartools",
+      "consumer_or_final_deliverable": "Faster repeat SEC lookups",
+      "rebuild_or_restore": "Refills from SEC on demand; starts empty on a new machine",
+      "persistence": "transient",
+      "transient_reason": "Re-downloadable SEC response cache; Git-ignored in the companion and never evidence for a verdict.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "May be deleted at any time; it is never a source of record."
+      }
+    },
+    {
       "artifact_id": "convergence-receipt",
       "path_pattern": "data/maintenance/storage-convergence.json",
       "purpose": "Latest source convergence and retention decision",

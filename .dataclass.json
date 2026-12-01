@@ -14,6 +14,7 @@
     "metrics/verdicts.jsonl",
     "metrics/verdicts.jsonl.d/",
     "metrics/scorecard.md",
+    "edgar-cache/",
     "reports/"
   ],
   "data_sealed": [
