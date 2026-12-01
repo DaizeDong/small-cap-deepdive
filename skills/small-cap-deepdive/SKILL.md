@@ -103,55 +103,12 @@ basename each time, and report kill-flag eliminations and coverage gaps.
 
 ### Entry 4, `events <spinoffs|insider-clusters>` (Event-Driven Discovery)
 
-**Use when:** you want to hunt for mis-priced small-caps via a structural catalyst rather than a
-theme keyword.  Two event axes are supported; both are structurally high-precision (no
-theme-fit gate needed, form-type enumeration replaces keyword over-recall):
-
-- `spinoffs`, enumerate recent **Form 10-12B / 10-12B/A** registrations (spinoff / carve-out).
-  Catalyst: passive index-fund holders of the parent are forced to sell the spun-off child if it
-  falls outside their index mandate.  This forced-selling window is the mis-pricing mechanism.
-
-- `insider-clusters`, enumerate recent **cluster open-market insider buys** from
-  openinsider.com.  Catalyst: multiple insiders buying at market price within a short window
-  is the strongest available management-conviction signal (Form 4, open-market cash only).
-
-**Rationale and honest caveats:** `reference/event-driven.md`.
-
-**Natural-language orchestration:**
-
-1. **Enumerate the event.** Run `scripts/discover_events.py --spinoffs` or
-   `scripts/discover_events.py --insider-clusters`.
-   Output: `${REPORTS_ROOT}/candidates_event_<mode>_<date>.json`, same shape as
-   theme-mode `candidates_<slug>.json`.
-
-2. **Kill-flag scan (mandatory).** Run `scripts/cheap_pass.py --universe <candidates_json>`.
-   Kill-flags (`going_concern`, `death_spiral`, `material_weakness`) apply identically to
-   event candidates.  A compelling catalyst does not excuse a going-concern filing.
-
-3. **Deep-dive data pull.** Cheap-pass writes `candidates_event_admitted.json` and a receipt binding the event source, every input identity/band and its screening decision. Run `scripts/deepdive_data.py --candidates <run>/candidates_event_admitted.json`. Missing source, identity or kill-scan evidence remains partial; only explicit, observed exclusions resolve an input.
-   **Band guard (four explicit bands, C3):**
-   - `band="deep"` (mktcap < market_cap_max): **process**, full deep-dive.
-   - `band="watch"` (market_cap_max..watch_band_max): **skip**, surfaced separately for human review only; not deep-dived.
-   - `band="large"` (> watch_band_max): **skip**, out of scope.
-   - `band="unknown"` (mktcap unavailable / pre-listing): **process**, likely a pre-listing spinoff, highest-catalyst cohort; worth the deep-dive.
-
-4. **Rank and rate.** Spawn one Agent per `band="deep"` or `band="unknown"` survivor, applying
-   `reference/judgment-rubric.md` in full (including preamble: base-rate anchor +
-   disconfirmation search + valuation + MoS check).
-   The catalyst field in each record is pre-populated, the rubric's catalyst modifier
-   (categories a and b) maps directly to spinoff and insider-cluster events respectively.
-   **Catalyst re-verify (mandatory):** the pre-populated `catalyst` field is a
-   discovery-stage hint (T2), NOT rubric-compliant evidence.  The agent MUST independently
-   verify the forced-trading mechanism + T1 source (EDGAR 10-12B / Form 4) and re-populate
-   the rubric catalyst field per `judgment-rubric.md`'s five-requirement checklist.
-   **Catalyst MoS-waiver is FROZEN:** even a fully re-verified catalyst yields
-   **WATCH-with-catalyst, not BUY**; it does not waive the MoS threshold. A BUY here still
-   requires the MoS / NAV path AND `buy_eligible == true`. The freeze is deliberate and lifts only
-   once catalyst mechanism-verification and a per-category Brier score exist.
-   **No theme-fit gate:** skip Gate 1 (SIC) and Gate 2 (LLM theme-fit), form-type
-   precision replaces keyword precision. Event admission still validates source evidence and mandatory cheap-pass outcomes; a discovered record alone does not prove completed screening.
-
-5. **Output.** Ranked shortlist per `scripts/rank.py --slug event_<mode>`.
+**Use when:** you want mis-priced small-caps through a structural catalyst rather than a theme
+keyword: Form 10-12B spinoffs (forced index selling) or cluster open-market insider buys.
+**Load** [event-driven.md](reference/event-driven.md#running-the-event-entry) for the steps and
+band guard. Kill-flags apply unchanged; there is no theme-fit gate. The pre-populated `catalyst`
+is a discovery hint that each agent must re-verify against a T1 source, and the catalyst MoS
+waiver is frozen: a verified catalyst yields WATCH-with-catalyst, never BUY on its own.
 
 ## Two-Stage Precision Gate (Mandatory in Theme Flow)
 
@@ -190,26 +147,12 @@ Companion artifacts and their retention are declared in the repository's `storag
 
 ## Data-Source Reuse
 
-Full routing guide, rate-limit discipline, blind spots, and anti-recursion rule:
-`reference/data-sources.md`.
-
-**Key routing decisions summarized:**
-
-- **EDGAR** (EFTS + XBRL + Form 4): primary for all filing-derived data. `edgartools` wrapper
-  handles rate discipline. Max 10 req/s, include User-Agent on every request.
-
-- **market-intel catalog (optional read-only reuse):** when installed, read its source catalog
-  for qualitative context such as competitor pricing, ticker sentiment, and industry news.
-  Discover the available underlying tools in the current session and call them directly.
-  Do not invoke `market-intel` as a skill. Record unavailable optional sources.
-
-- **X sentiment:** consult the optional market-intel catalog's X/Twitter shard when available.
-  Use a configured source only after checking current capability and credentials; otherwise
-  use an available search source and label the coverage limitation. See
-  `reference/data-sources.md` for catalog reuse and the no-recursion rule.
-
-- **yfinance / openinsider:** convenience layers for market data and insider trades respectively.
-  Both are free but fragile, label sources accordingly in reports.
+EDGAR (full-text search, XBRL, Form 4) is primary for filing data, through `edgartools` with a
+User-Agent on every request and at most 10 requests per second. yfinance and OpenInsider are
+free, fragile convenience layers; label them in reports. When `market-intel` is installed, read
+its source catalog for qualitative context and X sentiment and call the underlying tools
+directly; never invoke it as a skill. Record any unavailable optional source. Routing, rate
+limits, blind spots and the no-recursion rule: [data sources](reference/data-sources.md).
 
 ## Track-Forward Calibration
 

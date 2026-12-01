@@ -146,9 +146,9 @@ that survives either gate does not prove population recall or a general false-po
 
 ## Coverage Caveat, Foreign Filers (20-F / 40-F)
 
-**Phase 4 status: 20-F / 40-F is now graceful-fallback (not ignored).**
+20-F and 40-F filers fall back gracefully; they are not ignored.
 
-`discover.py` default `--forms` now includes `20-F,40-F` in addition to `10-K,10-Q`,
+`discover.py` default `--forms` includes `20-F,40-F` in addition to `10-K,10-Q`,
 so foreign-domiciled filers are discovered at the FTS stage.
 
 Downstream fallback chain (implemented in Phase 4):

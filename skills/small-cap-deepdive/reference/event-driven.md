@@ -27,10 +27,9 @@ outcomes for both discovery routes.
 2. **Cluster open-market insider buys, Form 4**, insiders buying at market price with
    personal capital is the hardest management-conviction signal available.
 
-Both are already enumerated as qualifying catalyst categories (a) and (b) in
-`reference/judgment-rubric.md §Catalyst / Forced-Trading Modifier`.  Phase 5 adds a
-discovery axis that systematically enumerates these events at the source, feeding the
-same downstream deep-dive and rating engine.
+Both are qualifying catalyst categories (a) and (b) in
+`judgment-rubric.md §Catalyst / Forced-Trading Modifier`. The event entry enumerates these
+events at the source and feeds the same downstream deep-dive and rating engine.
 
 ---
 
@@ -253,11 +252,49 @@ The anomalies documented here are **real but decaying**:
    the authoritative source.  Verify any large-dollar cluster buy directly in EDGAR
    Form 4 filings before treating it as T1 evidence.
 
+## Running the Event Entry
+
+Open a run batch as SKILL.md describes, then:
+
+1. **Enumerate the event.** Run `scripts/discover_events.py --spinoffs` or
+   `scripts/discover_events.py --insider-clusters`.
+   Output: `${REPORTS_ROOT}/candidates_event_<mode>_<date>.json`, same shape as
+   theme-mode `candidates_<slug>.json`.
+
+2. **Kill-flag scan (mandatory).** Run `scripts/cheap_pass.py --universe <candidates_json>`.
+   Kill-flags (`going_concern`, `death_spiral`, `material_weakness`) apply identically to
+   event candidates.  A compelling catalyst does not excuse a going-concern filing.
+
+3. **Deep-dive data pull.** Cheap-pass writes `candidates_event_admitted.json` and a receipt binding the event source, every input identity/band and its screening decision. Run `scripts/deepdive_data.py --candidates <run>/candidates_event_admitted.json`. Missing source, identity or kill-scan evidence remains partial; only explicit, observed exclusions resolve an input.
+   **Band guard (four explicit bands, C3):**
+   - `band="deep"` (mktcap < market_cap_max): **process**, full deep-dive.
+   - `band="watch"` (market_cap_max..watch_band_max): **skip**, surfaced separately for human review only; not deep-dived.
+   - `band="large"` (> watch_band_max): **skip**, out of scope.
+   - `band="unknown"` (mktcap unavailable / pre-listing): **process**, likely a pre-listing spinoff, highest-catalyst cohort; worth the deep-dive.
+
+4. **Rank and rate.** Spawn one Agent per `band="deep"` or `band="unknown"` survivor, applying
+   [judgment-rubric.md](judgment-rubric.md) in full (including preamble: base-rate anchor +
+   disconfirmation search + valuation + MoS check).
+   The catalyst field in each record is pre-populated, the rubric's catalyst modifier
+   (categories a and b) maps directly to spinoff and insider-cluster events respectively.
+   **Catalyst re-verify (mandatory):** the pre-populated `catalyst` field is a
+   discovery-stage hint (T2), NOT rubric-compliant evidence.  The agent MUST independently
+   verify the forced-trading mechanism + T1 source (EDGAR 10-12B / Form 4) and re-populate
+   the rubric catalyst field per `judgment-rubric.md`'s five-requirement checklist.
+   **Catalyst MoS-waiver is FROZEN:** even a fully re-verified catalyst yields
+   **WATCH-with-catalyst, not BUY**; it does not waive the MoS threshold. A BUY here still
+   requires the MoS / NAV path AND `buy_eligible == true`. The freeze is deliberate and lifts only
+   once catalyst mechanism-verification and a per-category Brier score exist.
+   **No theme-fit gate:** skip Gate 1 (SIC) and Gate 2 (LLM theme-fit), form-type
+   precision replaces keyword precision. Event admission still validates source evidence and mandatory cheap-pass outcomes; a discovered record alone does not prove completed screening.
+
+5. **Output.** Ranked shortlist per `scripts/rank.py --slug event_<mode>`.
+
 ---
 
 ## Cross-References
 
-- `SKILL.md §Entry 4`, workflow orchestration for event-driven runs
+- `SKILL.md` Entry 4, when to use the event entry
 - `judgment-rubric.md §Catalyst / Forced-Trading Modifier`, rubric integration for
   categories (a) spinoff and (b) cluster insider buy
 - `cognitive-priors.md §5`, limits of the historical zero-BUY observation and the

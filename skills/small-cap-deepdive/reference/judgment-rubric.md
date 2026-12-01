@@ -244,7 +244,7 @@ BUY trigger fires: <YES — state basis (MoS ≥ 30% AND buy_eligible AND zero k
 
 `buy_eligible = (not extreme_mos_review_required) AND (not large_cap_out_of_scope) AND (not fcf_sustainability_uncertain) AND (not financial_sic forced-unsuitable) AND (not debt_truncation_suspected) AND (not wrong_entity_suspected) AND (concentration_flag != "kill") AND (not fundamental_decline_flag) AND (not peak_contamination_flag) AND (not insurance_concepts_present) AND (not low_revenue_loss_ratio_extreme) AND (not cross_source_mismatch) AND (not normalization_masks_current_loss) AND (active MoS is not None)`
 
-Iteration 3 adds two terms to the composite: `(not insurance_concepts_present)` (A3) and `(not low_revenue_loss_ratio_extreme)` (A4). Iteration 5 adds one more: `(not cross_source_mismatch)` (P7, the second-source sanity band, the first composite term sourced from an INDEPENDENT feed rather than internal-consistency on SEC XBRL). **v0.3.1 adds two final terms:** `(not normalization_masks_current_loss)` (#1, the degenerate-base / current-loss-masking veto that addresses current losses outside the positive-base cyclical vetoes) and `(active MoS is not None)` (#9, a null MoS can never be `buy_eligible`; absence of a numeric MoS emits the explicit reason `not_assessable_no_intrinsic_band` rather than leaving `buy_eligible` True-by-absence-of-data). All are detailed below.
+The composite also includes `(not insurance_concepts_present)` (A3), `(not low_revenue_loss_ratio_extreme)` (A4), `(not cross_source_mismatch)` (P7, the second-source sanity band, the one term sourced from an INDEPENDENT feed rather than internal consistency of SEC XBRL), `(not normalization_masks_current_loss)` (#1, the degenerate-base / current-loss-masking veto that addresses current losses outside the positive-base cyclical vetoes) and `(active MoS is not None)` (#9, a null MoS can never be `buy_eligible`; absence of a numeric MoS emits the explicit reason `not_assessable_no_intrinsic_band` rather than leaving `buy_eligible` True-by-absence-of-data). All are detailed below.
 
 When `buy_eligible` is false, `valuation.py` also emits `buy_ineligible_reasons`, a `list[str]` naming each guard that fired (e.g. `["concentration_kill", "fundamental_decline_flag"]`). The judgment layer MUST copy `buy_ineligible_reasons` verbatim into the §6 BUY-trigger line whenever BUY does not fire for an eligibility reason, so the report states *why* mechanically rather than via narrative. These guards previously existed only as advisory strings the trigger never blocked on (the v0.2.1 gap); they now bite by construction.
 
@@ -366,7 +366,7 @@ EV/EBITDA and EV/Sales should be reported alongside for relative comparison. Do 
 
 ## Catalyst / Forced-Trading Modifier
 
-A fairly-priced company (MoS < 30%) with a specific, T1-evidenced, un-priced catalyst is surfaced as **WATCH-with-catalyst**. This is not a narrative override, it is an additional evidence dimension. **In iteration 1 the catalyst no longer reaches BUY (MoS-waiver frozen, see below).**
+A fairly-priced company (MoS < 30%) with a specific, T1-evidenced, un-priced catalyst is surfaced as **WATCH-with-catalyst**. This is not a narrative override, it is an additional evidence dimension. **The catalyst does not reach BUY (MoS-waiver frozen, see below).**
 
 **Qualifying catalyst categories (CLOSED ENUMERATED LIST, no other categories qualify):**
 

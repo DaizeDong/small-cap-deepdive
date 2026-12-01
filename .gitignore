@@ -1,6 +1,7 @@
 # Secrets / PII gate (config-spec E6 / Mode B) — real values never enter git.
 config.json
 *.env
+secrets/
 !*.env.template
 claude.json
 .claude.json
