@@ -294,12 +294,12 @@ This is a **kill-flag**, not a `buy_eligible` term. It enters the rating through
   - `accum_deficit`, retained earnings < 0
   - `low_altman`, Altman Z″ (the emerging-market / non-manufacturer variant) `= 6.56·WC/TA + 3.26·RE/TA + 6.72·EBIT/TA + 1.05·Equity/Liab` < 1.1, computed only when every component is present and total assets and total liabilities are both > 0
 - **The rank.** `distress_score` is the unweighted count of the four, range 0 to 4. `distress_kill = (distress_score >= 3)`.
-- **The consequence.** `distress_kill` counts in `killflag_count` (`make_report._killflag_count`), in the live rating and in the backtest grader alike. Because every BUY path requires zero kill-flags, a distressed name can never rate BUY regardless of how cheap it screens, and `kill-flag count >= 2` routes it to Default AVOID.
+- **The consequence.** `distress_kill` counts in `killflag_count` (`make_report._killflag_count`), in the live rating. Because every BUY path requires zero kill-flags, a distressed name can never rate BUY regardless of how cheap it screens, and `kill-flag count >= 2` routes it to Default AVOID.
 - **Scope.** Operating companies only. Banks and insurers are out of scope, their distress is NIM / NPL / deposit-flight, a different model, and they already route to `financial_sic` / abstain upstream.
 - **Evidence status.** The fixed score cutoff, within-year top-quintile ranking and train/test
   logistic model are different protocols. Historical predictive rates require a fresh run
   with validated dated inputs and complete population scope. No performance rate or bootstrap
-  interval is established here; see [evidence status](../docs/evidence-status.md).
+  interval is established here.
 
 ### Three-Way `mos_basis` Decision Tree
 

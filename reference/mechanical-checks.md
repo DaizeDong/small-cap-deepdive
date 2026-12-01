@@ -49,8 +49,7 @@ and unresolved historical language retains a null flag for review.
 
 The same evidence discipline applies to material weakness. The synthetic filing-disclosure
 regressions exercise current assertions, negation, remediation and unrelated clauses.
-Historical false-positive rates are not a current validation result; see
-[the evidence status](../docs/evidence-status.md).
+Historical false-positive rates are not a current validation result.
 
 ---
 

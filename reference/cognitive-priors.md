@@ -82,7 +82,7 @@ but does not permit a sub-threshold BUY. The authoritative policy is
 
 Ratings remain structured hypotheses. Forward outcome observations, with coverage and
 selection limits reported, are needed to assess calibration. No fixed number of verdicts
-alone proves a predictive edge. See [evidence status](../docs/evidence-status.md).
+alone proves a predictive edge.
 
 ---
 

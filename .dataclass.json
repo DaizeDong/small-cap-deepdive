@@ -9,7 +9,7 @@
     "          so it is owed no schema, only the guarantee that it never comes back.",
     "Enforced by tools/data_boundary.py from the fleet-guards checkout (git config fleet.guards), through .githooks."
   ],
-  "_readme_diagrams": "docs/diagrams/ Graphviz sources, PNGs and render.py are TOOL documentation, not real-run output.",
+  "_readme_diagrams": "docs/diagrams/ holds the Graphviz source and the PNG the README embeds; render with skill-smith tools/render_diagrams.py.",
   "data": [
     "metrics/verdicts.jsonl",
     "metrics/verdicts.jsonl.d/",
@@ -103,8 +103,6 @@
     "docs/diagrams/workflow-en.dot",
     "docs/diagrams/workflow-cn.dot",
     "docs/diagrams/workflow-en.png",
-    "docs/diagrams/workflow-cn.png",
-    "docs/diagrams/render.py",
-    "tools/output_path_fixtures.py"
+    "docs/diagrams/workflow-cn.png"
   ]
 }

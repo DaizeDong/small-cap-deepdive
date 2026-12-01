@@ -2,9 +2,6 @@
 config.json
 *.env
 !*.env.template
-secrets/*
-!secrets/README.md
-!secrets/.gitkeep
 claude.json
 .claude.json
 *credentials*.json
@@ -18,9 +15,6 @@ __pycache__/
 .idea/
 .DS_Store
 NUL
-docs/backtest-2026-06/distress_features.json
-docs/backtest-2026-06/_*.log
-docs/backtest-2026-06/_*.json
 
 # --- Data boundary (Skill Repo Spec v1 s9) ---
 # A public skill repo is an UNINITIALIZED TOOL. Real-run output (verdicts, scorecard) is DATA:
