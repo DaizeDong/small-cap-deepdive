@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.1] - 2026-12-02
+
+### Fixed
+- A secret file that is not valid UTF-8 (such as a random salt) is read losslessly instead of failing the configuration load.
+
 ## [2.0.0] - 2026-12-02
 
 ### Changed

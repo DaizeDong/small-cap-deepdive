@@ -1,6 +1,6 @@
 {
   "name": "small-cap-deepdive",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Research neglected small-cap US equities by theme, ticker or event from SEC filings: mechanical de-risk, falsifiable deep-dive, ranking. Not large-cap, quant or trading.",
   "author": {
     "name": "DaizeDong"
