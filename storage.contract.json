@@ -30,16 +30,42 @@
       }
     },
     {
-      "artifact_id": "config",
-      "path_pattern": "config.json",
-      "purpose": "Runtime tuning and EDGAR identity",
-      "schema": "reference/config.md config.json schema",
-      "producer": "scripts/init_config.py and operator setup",
-      "consumer_or_final_deliverable": "scripts/_common.py:load_config",
-      "rebuild_or_restore": "Restore from private Git; never use a public fallback",
+      "artifact_id": "config-settings",
+      "path_pattern": "config/settings.json",
+      "purpose": "Owner settings: SEC identity, market-cap bands, sources, valuation assumptions and report root; overrides only, never copies of defaults.",
+      "schema": "config.schema.json#/$defs/settings",
+      "producer": "The owner through skills/small-cap-deepdive/scripts/config_cli.py init, set, unset and migrate",
+      "consumer_or_final_deliverable": "skills/small-cap-deepdive/scripts/skill_config.py through scripts/_common.py",
+      "rebuild_or_restore": "Restore from private Git; never use a public fallback. Absent, every default applies and settings /sec/user_agent must come from SMALLCAP_SEC_USER_AGENT.",
       "retention_rule": {
         "class": "core",
-        "rule": "Keep the current initialized configuration and required credential identity."
+        "rule": "Keep while the skill reads configuration; a migration replaces it in place."
+      }
+    },
+    {
+      "artifact_id": "config-stamp",
+      "path_pattern": ".skill-config.json",
+      "purpose": "Which skill and schema version the companion's configuration follows, and the release that wrote it.",
+      "schema": "JSON object: skill, integer schema_version, release (vX.Y.Z)",
+      "producer": "skills/small-cap-deepdive/scripts/config_cli.py init and migrate --apply",
+      "consumer_or_final_deliverable": "skills/small-cap-deepdive/scripts/skill_config.py stamp check and the companion README badge",
+      "rebuild_or_restore": "Restore from private Git; config_cli.py migrate rewrites it after a reviewed plan.",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while the companion holds configuration."
+      }
+    },
+    {
+      "artifact_id": "companion-marker",
+      "path_pattern": ".companion",
+      "purpose": "Resolver identity naming this skill, for a companion whose origin does not end in small-cap-deepdive-config",
+      "schema": "Single tool identity line",
+      "producer": "skills/small-cap-deepdive/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
+      "rebuild_or_restore": "Regenerate with config_cli.py init",
+      "retention_rule": {
+        "class": "core",
+        "rule": "Keep while marker-based discovery is used."
       }
     },
     {
@@ -189,14 +215,29 @@
     },
     {
       "artifact_id": "config-staging",
-      "path_pattern": ".config-*.tmp",
-      "purpose": "Atomic configuration or verdict transaction staging and coordination.",
-      "schema": "scripts/init_config.py or scripts/track_forward.py temporary format",
-      "producer": "Configuration initializer or verdict writer",
-      "consumer_or_final_deliverable": "The adjacent atomic replacement or locked ledger transaction",
-      "rebuild_or_restore": "Recover from the preserved final configuration or verdict ledger after resolving any interrupted writer.",
+      "path_pattern": "config/settings.json.tmp",
+      "purpose": "Atomic configuration write staging.",
+      "schema": "config_cli.py temporary copy of config/settings.json",
+      "producer": "skills/small-cap-deepdive/scripts/config_cli.py set, unset, init and migrate",
+      "consumer_or_final_deliverable": "The adjacent atomic replacement of config/settings.json",
+      "rebuild_or_restore": "Recover from the committed configuration after resolving an interrupted write.",
       "persistence": "transient",
-      "transient_reason": "Bounded named staging or lock files scoped to one active transaction; no generic temporary output namespace.",
+      "transient_reason": "Bounded staging file of one configuration write.",
+      "retention_rule": {
+        "class": "rebuildable",
+        "rule": "Retain while a writer or recovery obligation is active; remove only after its transaction is resolved."
+      }
+    },
+    {
+      "artifact_id": "stamp-staging",
+      "path_pattern": ".skill-config.json.tmp",
+      "purpose": "Atomic configuration write staging.",
+      "schema": "config_cli.py temporary copy of .skill-config.json",
+      "producer": "skills/small-cap-deepdive/scripts/config_cli.py init and migrate --apply",
+      "consumer_or_final_deliverable": "The adjacent atomic replacement of .skill-config.json",
+      "rebuild_or_restore": "Recover from the committed configuration after resolving an interrupted write.",
+      "persistence": "transient",
+      "transient_reason": "Bounded staging file of one configuration write.",
       "retention_rule": {
         "class": "rebuildable",
         "rule": "Retain while a writer or recovery obligation is active; remove only after its transaction is resolved."
@@ -205,11 +246,11 @@
     {
       "artifact_id": "verdict-lock",
       "path_pattern": "data/metrics/.verdicts.jsonl.lock",
-      "purpose": "Atomic configuration or verdict transaction staging and coordination.",
-      "schema": "scripts/init_config.py or scripts/track_forward.py temporary format",
-      "producer": "Configuration initializer or verdict writer",
+      "purpose": "Atomic verdict transaction staging and coordination.",
+      "schema": "scripts/track_forward.py temporary format",
+      "producer": "Verdict writer",
       "consumer_or_final_deliverable": "The adjacent atomic replacement or locked ledger transaction",
-      "rebuild_or_restore": "Recover from the preserved final configuration or verdict ledger after resolving any interrupted writer.",
+      "rebuild_or_restore": "Recover from the preserved verdict ledger after resolving any interrupted writer.",
       "persistence": "transient",
       "transient_reason": "Bounded named staging or lock files scoped to one active transaction; no generic temporary output namespace.",
       "retention_rule": {
@@ -220,11 +261,11 @@
     {
       "artifact_id": "verdict-staging",
       "path_pattern": "data/metrics/.verdicts.jsonl.*.tmp",
-      "purpose": "Atomic configuration or verdict transaction staging and coordination.",
-      "schema": "scripts/init_config.py or scripts/track_forward.py temporary format",
-      "producer": "Configuration initializer or verdict writer",
+      "purpose": "Atomic verdict transaction staging and coordination.",
+      "schema": "scripts/track_forward.py temporary format",
+      "producer": "Verdict writer",
       "consumer_or_final_deliverable": "The adjacent atomic replacement or locked ledger transaction",
-      "rebuild_or_restore": "Recover from the preserved final configuration or verdict ledger after resolving any interrupted writer.",
+      "rebuild_or_restore": "Recover from the preserved verdict ledger after resolving any interrupted writer.",
       "persistence": "transient",
       "transient_reason": "Bounded named staging or lock files scoped to one active transaction; no generic temporary output namespace.",
       "retention_rule": {

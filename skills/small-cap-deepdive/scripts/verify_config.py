@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Check local config, companion output paths and dependencies without writing DATA.
+"""Check the companion configuration, output paths and dependencies without writing DATA.
 
---json prints one object. Offline checks do not establish live SEC, market or
-model readiness. Config values containing identity are never echoed.
+The configuration itself is validated by the schema loader (config.schema.json, CONFIG.md); this
+step adds the output root, the SEC identity's shape and the declared dependency versions. --json
+prints one object. Offline checks do not establish live SEC, market or model readiness. Config
+values containing identity are never echoed.
 """
 import argparse
 import importlib.metadata
@@ -15,8 +17,6 @@ import sys
 
 _HERE = Path(__file__).resolve().parent
 _REPO = _HERE.parents[2]
-_NUMERIC = ('market_cap_max', 'watch_band_max', 'micro_cap_max', 'min_dollar_vol',
-            'normalize_years', 'wacc', 'cap_rate_low', 'cap_rate_high', 'cyclical_cv_threshold')
 
 
 def _version(value):
@@ -44,28 +44,20 @@ def main(argv=None):
 
     sys.path.insert(0, str(_HERE))
     try:
-        from _common import load_config, output_root, _companion_root
-        config = load_config()
-        resolved_root = str(_companion_root())
+        from _common import setting, output_root, _companion_root, config
+        loaded = config()
+        resolved_root = str(loaded.root)
         reports_root = str(output_root())
-        check('PRIVATE companion, config and output root', True)
-        check('schema_version', config.get('schema_version') == 1, 'schema_version must equal 1')
-        for name in _NUMERIC:
-            try:
-                float(config[name])
-                check(name+' numeric', True)
-            except (KeyError, TypeError, ValueError):
-                check(name+' numeric', False, 'set a numeric '+name)
-        for name in ('output_dir', 'python_cmd', 'insider_source'):
-            check(name+' present', bool(str(config.get(name, '')).strip()), 'missing '+name)
-        check('sic_hard_exclude list', isinstance(config.get('sic_hard_exclude'), list),
-              'sic_hard_exclude must be a list')
-        identity = str(config.get('sec_user_agent', ''))
+        check('configuration valid (config.schema.json, schema %d)' % loaded.skill.version, True)
+        check('DATA companion matches the configuration companion',
+              Path(_companion_root()).resolve() == Path(loaded.root).resolve(),
+              'SMALL_CAP_DEEPDIVE_CONFIG and SMALL_CAP_DEEPDIVE_DATA_DIR select different companions')
+        identity = str(setting('/sec/user_agent'))
         placeholder = re.search(r'@example\.(?:com|net|org)\b', identity, re.IGNORECASE)
         check('SEC identity configured', '@' in identity and placeholder is None,
-              'set sec_user_agent privately before live SEC use; no live check was performed')
+              'settings /sec/user_agent needs a real name and email before live SEC use; no live check was performed')
     except (OSError, RuntimeError, ValueError, KeyError, ImportError) as exc:
-        check('PRIVATE companion, config and output root', False, str(exc))
+        check('configuration and output root', False, str(exc))
 
     try:
         requirements = (_REPO/'requirements.txt').read_text(encoding='utf-8').splitlines()

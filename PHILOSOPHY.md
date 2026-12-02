@@ -74,8 +74,9 @@ without evidence that they predict returns.
 Methodology (kill-flags, score dimensions, evidence tiers, cognitive priors) lives in
 `skills/small-cap-deepdive/reference/`, and the rubric owns every rating rule. SKILL.md routes, and
 the Workflow scripts tell each agent to follow the rubric references rather than restating them.
-Configuration lives in [config.md](skills/small-cap-deepdive/reference/config.md) and
-`config.contract.json`; retention lives in [storage.contract.json](storage.contract.json). Rejected
+Every setting is defined once in [config.schema.json](config.schema.json), with its type, default
+and override, and [CONFIG.md](CONFIG.md) is generated from it; retention lives in
+[storage.contract.json](storage.contract.json). Rejected
 alternative: repeating a rule in every entry point, which creates copies that drift apart.
 
 ### Truth Over Persuasion

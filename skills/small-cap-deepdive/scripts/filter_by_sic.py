@@ -51,7 +51,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import CFG, reports_dir, http_get, slug, prepare_output
+from _common import reports_dir, http_get, slug, prepare_output
 
 
 def stage_completion(stage, row_count, *, work=(), upstream=(), reasons=()):

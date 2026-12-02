@@ -140,12 +140,15 @@ summary or rescaled 1 to 5 with one decimal, with ties broken by Dimension 1 (fi
 
 ## Environment Prerequisites
 
-Follow the [configuration setup](reference/config.md#first-time-setup) before running scripts.
-The selected PRIVATE companion must be an existing Git worktree outside this source. Set its
-`sec_user_agent`, then run `python scripts/verify_config.py --json`; a blank or example identity
-is NOT READY. This checks local prerequisites, not live provider or model availability.
-Configuration, reports and tracking use the same resolver; there is no generic `--config` flag.
-Companion artifacts and their retention are declared in the repository's `storage.contract.json`.
+Read [CONFIG.md](../../CONFIG.md) when setting up, upgrading after a release, or changing a
+setting; it is generated from `config.schema.json` and lists every field with its default. The
+PRIVATE companion must be an existing Git worktree outside this source. Set
+`settings /sec/user_agent` (or `SMALLCAP_SEC_USER_AGENT`), then run
+`python scripts/verify_config.py --json`; a missing or example identity is NOT READY. This
+checks local prerequisites, not live provider or model availability. `scripts/config_cli.py`
+(`where`, `init`, `set`, `unset`, `show`, `doctor`, `migrate`) is the only writer of
+configuration. Companion artifacts and their retention are declared in the repository's
+`storage.contract.json`.
 
 ## Data-Source Reuse
 

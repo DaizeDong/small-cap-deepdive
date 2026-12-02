@@ -1,0 +1,38 @@
+{
+  "sec": {
+    "user_agent": "AcmeCorp user1@example.com"
+  },
+  "universe": {
+    "market_cap_max": 2000000000,
+    "watch_band_max": 5000000000,
+    "micro_cap_max": 500000000,
+    "min_dollar_vol": 100000,
+    "sic_review_prefixes": [
+      "2833",
+      "2834",
+      "2835",
+      "2836",
+      "38",
+      "80",
+      "737",
+      "6",
+      "5",
+      "3944"
+    ]
+  },
+  "sources": {
+    "insider": "openinsider"
+  },
+  "valuation": {
+    "wacc": 0.1,
+    "equity_discount_rate": null,
+    "cap_rate_low": 0.09,
+    "cap_rate_high": 0.12,
+    "normalize_years": 5,
+    "cyclical_cv_threshold": 0.25
+  },
+  "runtime": {
+    "output_dir": "data/reports/smallcap",
+    "python_cmd": "python"
+  }
+}

@@ -37,7 +37,7 @@ from pathlib import Path
 
 # sys.path shim so this script can be run directly from scripts/
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import init_edgar, UA, reports_dir, today, CFG, http_get
+from _common import init_edgar, UA, reports_dir, today, setting, http_get
 from _common import edgar_company as Company
 from filter_by_sic import (stage_completion, stage_work, stage_receipt_path,
                            prepare_stage_output, write_stage_receipt, read_stage_receipt)
@@ -264,7 +264,7 @@ def insider_trades(ticker: str, cik: str = "") -> dict:
     """Fetch the bounded OpenInsider filing window; EDGAR Form 4 is unsupported."""
     from urllib.parse import urlencode
 
-    source = CFG["insider_source"]
+    source = setting("/sources/insider")
     if source == "edgar":
         return {"available": False, "note": "edgar source not yet implemented"}
     if source != "openinsider":

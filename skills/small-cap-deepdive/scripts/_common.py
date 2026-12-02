@@ -1,8 +1,7 @@
 """Lazy shared configuration and PRIVATE output paths for small-cap tools."""
 from __future__ import annotations
-from collections.abc import MutableMapping
+from collections.abc import Mapping
 import json
-import math
 import os
 from pathlib import Path
 import re
@@ -21,9 +20,8 @@ class ConfigNotInitialized(RuntimeError):
 
 
 CONFIG_SETUP_HINT = (
-    "small-cap-deepdive is UNINITIALIZED. Set SMALL_CAP_DEEPDIVE_CONFIG to your "
-    "versioned PRIVATE companion containing config.json, copied from "
-    "scripts/config.example.json. "
+    "small-cap-deepdive is UNINITIALIZED. Create an empty PRIVATE repository, clone it, then run "
+    "python skills/small-cap-deepdive/scripts/config_cli.py init --config-dir <clone> (CONFIG.md). "
     "Runtime output never falls back to the tool source, cwd or system Temp."
 )
 
@@ -43,98 +41,65 @@ def _companion_root():
     return prove_companion_root(companion)
 
 
-def resolve_config_json() -> Path | None:
-    """Resolve config through the same proved companion used for output."""
-    path = _companion_root()/'config.json'
-    return prove_output_path(path) if path.is_file() else None
+_CLI: dict = {}
+_CONFIG = None
 
 
-def config_json_path() -> Path:
-    path = resolve_config_json()
-    if path is None:
-        raise ConfigNotInitialized(CONFIG_SETUP_HINT)
-    return path
+def use_cli(args) -> None:
+    """Apply this run's declared flag overrides (argparse defaults must be SUPPRESS)."""
+    global _CLI, _CONFIG
+    _CLI = dict(vars(args))
+    _CONFIG = None
 
 
-def _numeric_setting(key, value, expected_type):
-    if type(value) not in (int, float) or (type(value) is float and not math.isfinite(value)):
-        raise ConfigNotInitialized(f'{key} must be a finite number')
-    if expected_type is int and type(value) is float and not value.is_integer():
-        raise ConfigNotInitialized(f'{key} must be an integer')
-    try:
-        result = expected_type(value)
-    except (OverflowError, ValueError) as exc:
-        raise ConfigNotInitialized(f'{key} is outside the supported numeric range') from exc
-    if type(result) is float and not math.isfinite(result):
-        raise ConfigNotInitialized(f'{key} must be a finite number')
-    return result
+def config():
+    """The validated, default-filled configuration (CONFIG.md), loaded once per process."""
+    global _CONFIG
+    if _CONFIG is None:
+        import skill_config
+        try:
+            _CONFIG = skill_config.load_config(__file__, cli=_CLI)
+        except skill_config.ConfigProblem as exc:
+            raise ConfigNotInitialized(f'{type(exc).__name__}: {exc}') from None
+    return _CONFIG
+
+
+def setting(pointer: str):
+    """One value of config/settings.json by JSON pointer, e.g. setting('/universe/market_cap_max')."""
+    import skill_config
+    return skill_config.thaw(config().get('settings', pointer))
 
 
 def load_config() -> dict:
-    real = config_json_path()
-    defaults = json.loads((_HERE/'config.example.json').read_text(encoding='utf-8'))
-    overlay = json.loads(real.read_text(encoding='utf-8'))
-    if not isinstance(overlay, dict):
-        raise ConfigNotInitialized('config.json must contain an object')
-    numeric_types = {key: type(value) for key, value in defaults.items()
-                     if type(value) in (int, float)}
-    defaults.update(overlay)
-    for key in list(defaults):
-        value = os.environ.get('SMALLCAP_'+key.upper())
-        if value is not None:
-            if key in numeric_types:
-                try:
-                    value = json.loads(value)
-                except (ValueError, TypeError) as exc:
-                    raise ConfigNotInitialized(f'{key} requires a numeric environment value') from exc
-            defaults[key] = value
-        if key in numeric_types:
-            defaults[key] = _numeric_setting(key, defaults[key], numeric_types[key])
-    return defaults
+    """The whole effective settings view as a plain dict."""
+    return setting('')
 
 
-class _LazyMapping(MutableMapping):
+class _LazyMapping(Mapping):
     def __init__(self, loader):
         self.loader = loader
-        self._data = None
-
-    def _values(self):
-        if self._data is None:
-            self._data = self.loader()
-        return self._data
 
     def __getitem__(self, key):
-        return self._values()[key]
-
-    def __setitem__(self, key, value):
-        self._values()[key] = value
-
-    def __delitem__(self, key):
-        del self._values()[key]
+        return self.loader()[key]
 
     def __iter__(self):
-        return iter(self._values())
+        return iter(self.loader())
 
     def __len__(self):
-        return len(self._values())
+        return len(self.loader())
 
 
-CFG = _LazyMapping(load_config)
-UA = _LazyMapping(lambda: {'User-Agent': CFG['sec_user_agent']})
-
-
-def _resolve_output_dir(raw):
-    if not isinstance(raw, (str, os.PathLike)) or not str(raw).strip():
-        raise ConfigNotInitialized('output_dir must be a nonempty path')
-    path = Path(raw).expanduser()
-    if not path.is_absolute():
-        path = _companion_root()/path
-    return prove_output_path(path)
+UA = _LazyMapping(lambda: {'User-Agent': setting('/sec/user_agent')})
 
 
 def output_root() -> Path:
     """Return the absolute PRIVATE unbatched root without creating directories."""
-    return _resolve_output_dir(load_config()['output_dir'])
+    import skill_config
+    try:
+        path = config().path('settings', '/runtime/output_dir')
+    except skill_config.ConfigProblem as exc:
+        raise ConfigNotInitialized(f'{type(exc).__name__}: {exc}') from None
+    return prove_output_path(path)
 
 
 def validate_run_name(name: str) -> str:
@@ -175,7 +140,7 @@ _EDGAR_CACHE_PATHS = None
 
 def init_edgar() -> None:
     global _EDGAR_CACHE_PATHS
-    identity = CFG['sec_user_agent']
+    identity = setting('/sec/user_agent')
     cache = _companion_root() / 'data' / 'edgar-cache'
     defaults = {
         'EDGAR_LOCAL_DATA_DIR': cache,
@@ -315,9 +280,9 @@ def band_for(mktcap: float | None, max_mcap: float | None = None,
     silently conflated with no-data.
     """
     if max_mcap is None:
-        max_mcap = CFG.get("market_cap_max", 2_000_000_000)
+        max_mcap = setting("/universe/market_cap_max")
     if watch_max is None:
-        watch_max = CFG.get("watch_band_max", 5_000_000_000)
+        watch_max = setting("/universe/watch_band_max")
     # None / NaN (mktcap != mktcap) / non-positive => unknown (flow through, not drop).
     if mktcap is None or mktcap != mktcap or mktcap <= 0:
         return "unknown"

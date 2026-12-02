@@ -4,10 +4,14 @@ A Claude Code skill that researches neglected small-cap and microcap US equities
 it builds a candidate universe by theme, ticker or event, screens filing risks mechanically, and
 prepares falsifiable company reports for human due diligence.
 
-[![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-orange?style=flat)](https://docs.anthropic.com/en/docs/claude-code)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Depends](https://img.shields.io/badge/depends-edgartools%20MIT-green?style=flat)](https://github.com/dgunning/edgartools)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Depends: edgartools MIT](https://img.shields.io/badge/Depends-edgartools%20MIT-green)](https://github.com/dgunning/edgartools)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 ![Workflow](docs/diagrams/workflow-en.png)
 
@@ -37,9 +41,9 @@ pip install -r requirements.txt
 pip install -e "$(git config --get fleet.guards)"   # companion resolver
 ```
 
-The [configuration reference](skills/small-cap-deepdive/reference/config.md#first-time-setup)
-covers the companion, the one required field (`sec_user_agent`, which SEC requires on every
-request) and the readiness check.
+[CONFIG.md](CONFIG.md#first-setup) covers the companion, the one required setting
+(`settings /sec/user_agent`, which SEC requires on every request), every optional setting with
+its default, and the readiness check.
 
 ## Use
 
@@ -65,6 +69,7 @@ commands are in [SKILL.md](skills/small-cap-deepdive/SKILL.md).
 
 ## Documentation
 
+- [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md)
 - [ROADMAP.md](ROADMAP.md)
 - [CHANGELOG.md](CHANGELOG.md)

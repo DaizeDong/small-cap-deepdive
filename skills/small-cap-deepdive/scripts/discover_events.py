@@ -37,9 +37,9 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-# Import shared spine: UA, report_path, http_get, today, slug, CFG
+# Import shared spine: UA, report_path, http_get, today, slug, setting
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import UA, report_path, http_get, today, slug as _slug, CFG
+from _common import UA, report_path, http_get, today, slug as _slug, setting
 from _event_insider import parse_cluster_page
 from _deepdive_concepts import _get_sec_tickers
 from filter_by_sic import (StageRows, stage_work, rows_completion,
@@ -112,8 +112,8 @@ def _band(mktcap: float | None) -> str:
     conflating "pre-listing / no data" with "too large".  This caused pre-listing
     spinoffs (the highest-catalyst cohort) to be silently skipped downstream.
     """
-    max_mcap = CFG.get("market_cap_max", 2_000_000_000)
-    watch_max = CFG.get("watch_band_max", 5_000_000_000)
+    max_mcap = setting("/universe/market_cap_max")
+    watch_max = setting("/universe/watch_band_max")
     if mktcap is None or mktcap <= 0:
         return "unknown"
     if mktcap < max_mcap:

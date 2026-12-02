@@ -80,7 +80,7 @@ Internal consistency checks cannot establish agreement with an independent sourc
 
 ### Finnhub / FMP / Alpha Vantage, Optional Free APIs
 
-**Availability:** These optional services require separately configured credentials and have rate limits. The current `config.json` schema does not declare provider-key slots, and the skill does not automatically load arbitrary credential files. Keep credentials in a verified PRIVATE companion and use the provider's supported interface. EDGAR and yfinance remain the baseline; this list does not establish an implemented or tested provider integration.
+**Availability:** These optional services require separately configured credentials and have rate limits. The configuration schema (`config.schema.json`) declares no provider-key slots, and the skill does not automatically load arbitrary credential files. Keep credentials in a verified PRIVATE companion and use the provider's supported interface. EDGAR and yfinance remain the baseline; this list does not establish an implemented or tested provider integration.
 
 | Service | Free tier | Useful for |
 |---|---|---|

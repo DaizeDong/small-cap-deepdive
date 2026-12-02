@@ -28,8 +28,8 @@ These two gates run sequentially before any deepdive computation. They cannot be
 **What it does:** tags each company with a `sic_tier` so Gate 2 knows how suspicious its SIC is.
 **It does not drop anything.** `sic_classify` is tri-state and returns only two values in practice:
 
-- `keep`, the SIC is not in `sic_hard_exclude`. Passes to Gate 2 normally.
-- `review`, the SIC **is** in `sic_hard_exclude`. The company is tagged `sic_tier="review"` and
+- `keep`, the SIC matches no prefix in `settings /universe/sic_review_prefixes`. Passes to Gate 2 normally.
+- `review`, the SIC **matches** a prefix in `sic_review_prefixes`. The company is tagged `sic_tier="review"` and
   **still passes to Gate 2**, because an SIC review hint on a company recalled by FTS or the
   configured SIC floor requires business-level review. A mixed operating business can have an
   SIC that is a poor description of the theme-relevant segment.
@@ -59,7 +59,7 @@ imports it.
 
 **SIC missing -> keep for LLM:** Retain companies without a SIC code and pass them to Gate 2. A missing or unusual classification does not establish that the operating business falls outside the theme.
 
-Review these defaults for each theme, including whether 737x needs additional review for a software theme. The config key is **`sic_hard_exclude`** (`string[]` of SIC prefixes); there is no key named `sic_exclusion_blocks`. It is global, with no per-theme override: to run a theme against a different list, select a separate PRIVATE worktree root whose `config.json` sets its own `sic_hard_exclude`. Follow [switching between configs](config.md#switching-between-configs) so higher-priority DATA or CONFIG selectors do not override it.
+Review these defaults for each theme, including whether 737x needs additional review for a software theme. The setting is **`settings /universe/sic_review_prefixes`** (`string[]` of SIC prefixes; [CONFIG.md](../../../CONFIG.md)). It is global, with no per-theme override: to run a theme against a different list, point `SMALL_CAP_DEEPDIVE_CONFIG` at a separate PRIVATE companion whose `config/settings.json` sets its own list, and unset `SMALL_CAP_DEEPDIVE_DATA_DIR` so it cannot select another companion.
 
 ### SIC reverse-recall floor
 

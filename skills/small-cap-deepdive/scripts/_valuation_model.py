@@ -4,7 +4,7 @@ _valuation_model.py — valuation model primitives for valuation.py.
 This module holds deterministic model inputs and transforms. Missing CapEx
 remains explicit in the period evidence used by the valuation orchestrator:
 
-  * config defaults + _val_cfg() merge
+  * _val_cfg(): valuation assumptions from settings /valuation
   * market-cap resolution (_get_market_cap)
   * cyclicality test (_coefficient_of_variation, _is_cyclical)
   * normalized-metric construction (_normalize, _build_ebitda_series, _build_fcf_series)
@@ -19,31 +19,23 @@ import statistics
 
 # sys.path shim is established by the importing orchestrator (valuation.py) which
 # inserts scripts/ onto sys.path before importing this module.
-from _common import CFG
+from _common import setting
 from _cash_flow_evidence import paired_annual_sum_evidence
 
 
 # ---------------------------------------------------------------------------
-# Config defaults (overridable via config.json)
+# Valuation assumptions: settings /valuation in config/settings.json (CONFIG.md)
 # ---------------------------------------------------------------------------
-_VALUATION_DEFAULTS = {
-    "wacc": 0.10,
-    "cap_rate_low": 0.09,    # low cap rate → HIGH equity value (optimistic end)
-    "cap_rate_high": 0.12,   # high cap rate → LOW equity value (conservative end)
-    "normalize_years": 5,
-    "cyclical_cv_threshold": 0.25,
-}
+_VALUATION_KEYS = ("wacc", "cap_rate_low", "cap_rate_high", "normalize_years", "cyclical_cv_threshold")
 
 
 def _val_cfg() -> dict:
-    """Merge valuation config keys from CFG with defaults."""
-    defaults = dict(_VALUATION_DEFAULTS)
-    for k in defaults:
-        if k in CFG:
-            defaults[k] = float(CFG[k])
-    if "equity_discount_rate" in CFG:
-        defaults["equity_discount_rate"] = float(CFG["equity_discount_rate"])
-    return defaults
+    """The valuation assumptions as floats; equity_discount_rate only when it is set (null means wacc)."""
+    values = setting("/valuation")
+    out = {key: float(values[key]) for key in _VALUATION_KEYS}
+    if values.get("equity_discount_rate") is not None:
+        out["equity_discount_rate"] = float(values["equity_discount_rate"])
+    return out
 
 
 # ---------------------------------------------------------------------------

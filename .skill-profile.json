@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "selected": {
     "ROADMAP.md": {
       "why": "committed public work on evidence, insider data, catalysts, recall and calibration"
@@ -18,13 +19,17 @@
     }
   },
   "declined": {
-    "CONFIG.md": {
-      "why": "the setup workflow lives in skills/small-cap-deepdive/reference/config.md, which setup loads and README links",
-      "reopen": "configuration instructions are needed outside the skill's own setup step"
-    },
     "DATA.md": {
-      "why": "companion initialization is in the configuration reference and ledger lanes in the track-forward reference",
+      "why": "companion setup and upgrades are in CONFIG.md and ledger lanes in the track-forward reference",
       "reopen": "users must relocate the companion or apply a storage migration"
     }
-  }
+  },
+  "badges": [
+    {
+      "label": "Depends",
+      "message": "edgartools MIT",
+      "color": "green",
+      "link": "https://github.com/dgunning/edgartools"
+    }
+  ]
 }

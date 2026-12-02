@@ -9,7 +9,23 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_EXAMPLE = "skills/small-cap-deepdive/scripts/config.example.json"
+CONFIG_EXAMPLE = "settings.json.example"
+
+
+def _build(schema, node):
+    """A synthetic settings document: each field's first synthetic example, else its default."""
+    while isinstance(node, dict) and "$ref" in node:
+        target = schema
+        for part in node["$ref"][2:].split("/"):
+            target = target[part]
+        node = dict(target, **{k: v for k, v in node.items() if k != "$ref"})
+    if node.get("examples"):
+        return node["examples"][0]
+    if "default" in node:
+        return node["default"]
+    if node.get("type") == "object" and "properties" in node:
+        return {k: _build(schema, sub) for k, sub in node["properties"].items()}
+    raise ValueError("a field without example or default cannot be shown")
 
 
 def _quote(symbol, price, day):
@@ -32,23 +48,8 @@ def _verdict(ticker, rating, probability):
 
 
 def examples():
-    config = {
-        "schema_version": 1,
-        "sec_user_agent": "small-cap-deepdive example user1@example.com",
-        "output_dir": "./reports/smallcap",
-        "market_cap_max": 2_000_000_000,
-        "watch_band_max": 5_000_000_000,
-        "micro_cap_max": 500_000_000,
-        "min_dollar_vol": 100_000,
-        "sic_hard_exclude": ["2833", "2834", "2835", "2836", "38", "80", "737", "6", "5", "3944"],
-        "python_cmd": "python",
-        "insider_source": "openinsider",
-        "wacc": 0.10,
-        "cap_rate_low": 0.09,
-        "cap_rate_high": 0.12,
-        "normalize_years": 5,
-        "cyclical_cv_threshold": 0.25,
-    }
+    schema = json.loads((ROOT / "config.schema.json").read_text(encoding="utf-8"))
+    config = _build(schema, schema["properties"]["settings"])
     rows = [_verdict("SYNEXAMPLEA", "买入", 0.8),
             _verdict("SYNEXAMPLEB", "观察", 0.5),
             _verdict("SYNEXAMPLEC", "避开", 0.2)]

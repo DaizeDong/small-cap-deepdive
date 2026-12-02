@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import CFG, report_path, slug as _slug, today
+from _common import setting, report_path, slug as _slug, today
 
 import pandas as pd
 
@@ -65,7 +65,7 @@ def stage_discover(theme_kw: str, out_slug: str, max_mcap: float,
     Phase 4: passes --forms including 20-F/40-F (discover.py default) and
     --watch-band-max for dual-band tagging.
     """
-    py = CFG["python_cmd"]
+    py = setting("/runtime/python_cmd")
     uni = _fresh_output(report_path(f"universe_{out_slug}_{today()}.csv"))
     tools_dir = Path(__file__).resolve().parent
     cmd = [
@@ -89,14 +89,14 @@ def stage_discover(theme_kw: str, out_slug: str, max_mcap: float,
 
 def stage_cheap_pass(universe_csv: Path, out_slug: str, max_mcap: float | None = None) -> Path:
     """Run cheap_pass.py; return the cheappass CSV path."""
-    py = CFG["python_cmd"]
+    py = setting("/runtime/python_cmd")
     cp = _fresh_output(report_path(f"cheappass_{out_slug}_{today()}.csv"))
     tools_dir = Path(__file__).resolve().parent
     cmd = [
         py, str(tools_dir / "cheap_pass.py"),
         "--universe", str(universe_csv),
         "--out-slug", out_slug,
-        "--max-mcap", str(CFG["market_cap_max"] if max_mcap is None else max_mcap),
+        "--max-mcap", str(setting("/universe/market_cap_max") if max_mcap is None else max_mcap),
     ]
     _run(cmd, "CHEAP_PASS")
 
@@ -123,7 +123,7 @@ def stage_sic_filter(cheappass_csv: Path, universe_csv: Path, out_slug: str, the
     Written into each candidate record as "theme" so that theme-fit-gate.js can
     interpolate it into prompts without getting 'undefined'.
     """
-    hard_exclude: list[str] = CFG["sic_hard_exclude"]
+    hard_exclude: list[str] = setting("/universe/sic_review_prefixes")
 
     cdf = pd.read_csv(cheappass_csv, dtype={"ticker": str})
     # Include "band" from universe if present
@@ -417,8 +417,7 @@ def main() -> int:
     )
     ap.add_argument(
         "--micro", action="store_true",
-        help=f"Use micro-cap limit ({CFG['micro_cap_max']/1e6:.0f}M) instead of "
-             f"standard small-cap limit ({CFG['market_cap_max']/1e9:.1f}B)",
+        help="Use settings /universe/micro_cap_max instead of /universe/market_cap_max",
     )
     ap.add_argument("--prepare-gate2", type=Path, help="Prepare a bound request from an existing candidates artifact")
     ap.add_argument("--gate2-request", type=Path, help="Previously prepared gate2_request.json")
@@ -439,8 +438,8 @@ def main() -> int:
         ap.error("--theme and --slug are required for the mechanical pipeline")
 
     out_slug = _slug(args.slug)
-    max_mcap = CFG["micro_cap_max"] if args.micro else CFG["market_cap_max"]
-    watch_band_max = CFG.get("watch_band_max", 5_000_000_000)
+    max_mcap = setting("/universe/micro_cap_max") if args.micro else setting("/universe/market_cap_max")
+    watch_band_max = setting("/universe/watch_band_max")
     cap_label = f"${max_mcap/1e6:.0f}M (micro)" if args.micro else f"${max_mcap/1e9:.1f}B"
 
     print(

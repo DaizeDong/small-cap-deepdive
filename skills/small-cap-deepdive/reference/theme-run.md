@@ -7,8 +7,8 @@
 
 ## Prerequisites
 
-Complete [configuration setup](config.md#first-time-setup). The PRIVATE companion must be
-an existing Git worktree outside this source. Fill `sec_user_agent` privately, then run
+Complete the [first setup](../../../CONFIG.md#first-setup). The PRIVATE companion must be
+an existing Git worktree outside this source. Set `settings /sec/user_agent` privately, then run
 `python scripts/verify_config.py --json`. A blank or example identity is NOT READY; a local
 ready result does not establish live SEC, market or model availability. Keep configuration,
 observations and reports committed and pushed in that PRIVATE companion.
@@ -153,7 +153,7 @@ stage outputs; its fresh-output checks reject existing artifacts.
 `filter_by_sic.py` is a library with no CLI; `run_theme.py` applies it inline.
 
 **What it does:** tags each survivor with a `sic_tier`. **It drops nothing.** A SIC in
-`sic_hard_exclude` yields `sic_tier="review"`, and a `review` company still goes to Gate 2, the
+`sic_review_prefixes` yields `sic_tier="review"`, and a `review` company still goes to Gate 2, the
 tier is a hint about how suspicious the SIC is, not a verdict. Everything else yields
 `sic_tier="keep"`. Companies with no SIC on file are kept. The third value, `drop`, is reserved and
 never returned, so Gate 2 is the only place a company leaves the funnel for theme-fit reasons.
@@ -269,7 +269,7 @@ and filing length. Large themes (500+ raw candidates) scale linearly with Gate 2
 
 ## Troubleshooting
 
-**EDGAR 403 error:** `sec_user_agent` in the private companion's `config.json` (`small-cap-deepdive-config` beside this repository) is missing or malformed. Must be
+**EDGAR 403 error:** `settings /sec/user_agent` in the private companion's `config/settings.json` (`small-cap-deepdive-config` beside this repository) is missing or malformed. It must be
 `"Name email@domain.com"` format.
 
 **Zero FTS hits:** Keyword too specific. Try the single most distinctive word of the theme.

@@ -15,12 +15,15 @@ import sys
 from urllib.parse import quote
 import uuid
 
-from _common import load_config, output_root, prove_output_path, today, validate_run_name
+from _common import setting, output_root, prove_output_path, today, validate_run_name
 from _output_paths import authorize_output
 
 _REPO = Path(__file__).resolve().parents[3]
-_SNAPSHOT_KEYS = ['wacc', 'cap_rate_low', 'cap_rate_high', 'normalize_years',
-                  'cyclical_cv_threshold', 'market_cap_max', 'watch_band_max']
+# Snapshot key (kept from the flat legacy layout so input hashes stay comparable) -> settings pointer.
+_SNAPSHOT_KEYS = {'wacc': '/valuation/wacc', 'cap_rate_low': '/valuation/cap_rate_low',
+                  'cap_rate_high': '/valuation/cap_rate_high', 'normalize_years': '/valuation/normalize_years',
+                  'cyclical_cv_threshold': '/valuation/cyclical_cv_threshold',
+                  'market_cap_max': '/universe/market_cap_max', 'watch_band_max': '/universe/watch_band_max'}
 
 
 def _git_version(repo):
@@ -101,8 +104,7 @@ def main(argv=None):
     if args.resume is not None:
         name = resume(root, args.resume, supplied_hash)
     else:
-        config = load_config()
-        snapshot = {key: config.get(key) for key in _SNAPSHOT_KEYS}
+        snapshot = {key: setting(pointer) for key, pointer in _SNAPSHOT_KEYS.items()}
         canonical = json.dumps({'label': args.label, 'note': args.note, 'config_snapshot': snapshot},
                                sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
         input_hash = supplied_hash or hashlib.sha256(canonical).hexdigest()

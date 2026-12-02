@@ -35,7 +35,7 @@ import pandas as pd
 # Import _common exports
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (
-    init_edgar, report_path, reports_dir, slug, today, CFG, http_get,
+    init_edgar, report_path, reports_dir, slug, today, setting, use_cli, http_get,
     resolve_mktcap, band_for,  # P5, mktcap fallback + band tagging (resolve ceiling here)
 )
 from _common import edgar_company as Company
@@ -376,7 +376,7 @@ def resolve_ceiling(cand: pd.DataFrame, max_mcap: float,
     and returns only the rows that are NOT "large".
     """
     if watch_max is None:
-        watch_max = CFG.get("watch_band_max", 5_000_000_000)
+        watch_max = setting("/universe/watch_band_max")
     cand = cand.copy()
     if "mktcap_source" not in cand.columns:
         cand["mktcap_source"] = None
@@ -410,10 +410,13 @@ def resolve_ceiling(cand: pd.DataFrame, max_mcap: float,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--universe", required=False)
-    ap.add_argument("--max-mcap", type=float, default=CFG["market_cap_max"])
+    ap.add_argument("--max-mcap", type=float, default=argparse.SUPPRESS,
+                    help="deep band ceiling for this run (default: settings /universe/market_cap_max)")
     ap.add_argument("--limit", type=int, default=0, help="只测前N家(调试用)")
     ap.add_argument("--out-slug", default="", help="输出文件名 slug(多主题区分)")
     args = ap.parse_args()
+    use_cli(args)
+    args.max_mcap = setting("/universe/market_cap_max")
 
     if not args.universe:
         ap.error("--universe is required")

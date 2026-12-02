@@ -42,12 +42,11 @@ from pathlib import Path
 
 # sys.path shim so this script can be run directly from scripts/
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import CFG, init_edgar, today, reports_dir, report_path, prove_output_path, prepare_output
+from _common import init_edgar, today, reports_dir, report_path, prove_output_path, prepare_output
 
 # Valuation model primitives extracted to a sibling module (pure mechanical move).
 # Re-exported here so any consumer importing them from `valuation` keeps working.
 from _valuation_model import (
-    _VALUATION_DEFAULTS,
     _val_cfg,
     _get_market_cap,
     _coefficient_of_variation,

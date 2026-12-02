@@ -21,7 +21,7 @@ import pandas as pd
 
 # Import from _common
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import UA, report_path, slug as _slug, http_get, today, CFG, resolve_mktcap, band_for
+from _common import UA, report_path, slug as _slug, http_get, today, setting, use_cli, resolve_mktcap, band_for
 # P8 SIC reverse-recall (the recall FLOOR): enumerate a theme's dedicated SIC and UNION
 # with FTS so a true small-cap FTS missed (low keyword density / top-1000 cap) is recalled.
 from filter_by_sic import (theme_sics, sic_reverse_recall, union_recall, StageRows,
@@ -287,7 +287,7 @@ def apply_filters(df: pd.DataFrame, max_mcap: float, min_dollar_vol: float,
     run_theme/deepdive must check band before running the full rubric.
     """
     if watch_band_max is None:
-        watch_band_max = CFG.get("watch_band_max", 5_000_000_000)
+        watch_band_max = setting("/universe/watch_band_max")
     df = df.copy()
     if len(df) == 0:
         for col in ("flag_no_mktcap", "flag_too_big", "flag_spac", "flag_illiquid",
@@ -326,12 +326,14 @@ def main():
     ap.add_argument("--startdt", default=_two_years_ago(),
                     help="FTS 起始日期 (default: today minus 2 years)")
     ap.add_argument("--enddt", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
-    ap.add_argument("--max-mcap", type=float, default=CFG["market_cap_max"],
-                    help="小盘上限 band='deep' threshold, 默认 $2B")
-    ap.add_argument("--watch-band-max", type=float, default=CFG.get("watch_band_max", 5_000_000_000),
+    ap.add_argument("--max-mcap", type=float, default=argparse.SUPPRESS,
+                    help="Deep band ceiling for this run (default: settings /universe/market_cap_max)")
+    ap.add_argument("--watch-band-max", type=float, default=argparse.SUPPRESS,
                     help="Watch-band upper cap: companies between max-mcap and this value "
-                         "are tagged band='watch' (theme-fit only, no deep-dive). Default $5B.")
-    ap.add_argument("--min-dollar-vol", type=float, default=CFG["min_dollar_vol"], help="日均成交额下限")
+                         "are tagged band='watch' (theme-fit only, no deep-dive). "
+                         "Default: settings /universe/watch_band_max.")
+    ap.add_argument("--min-dollar-vol", type=float, default=argparse.SUPPRESS,
+                    help="Average daily dollar volume floor (default: settings /universe/min_dollar_vol)")
     ap.add_argument("--max-pages", type=int, default=10,
                     help="每短语最大翻页数 (default: 10, 每页100条)")
     ap.add_argument("--out-slug", default="", help="输出文件名 slug(多主题区分用)")
@@ -342,6 +344,10 @@ def main():
                          "Opt-in; no-op for a theme with no dedicated SIC. Tags recall_channel "
                          "(fts/sic_reverse/both) on every row.")
     args = ap.parse_args()
+    use_cli(args)
+    args.max_mcap = setting("/universe/market_cap_max")
+    args.watch_band_max = setting("/universe/watch_band_max")
+    args.min_dollar_vol = setting("/universe/min_dollar_vol")
 
     phrases = [p.strip() for p in args.theme.split(",") if p.strip()]
     if not phrases or args.max_pages < 1:

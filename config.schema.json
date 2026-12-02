@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:small-cap-deepdive",
+  "title": "Small-Cap Deepdive Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["settings"],
+  "properties": {
+    "settings": {"$ref": "#/$defs/settings"}
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "small-cap-deepdive",
+    "discovery": {"env": "SMALL_CAP_DEEPDIVE_CONFIG", "sibling": "small-cap-deepdive-config"},
+    "documents": {"settings": {"artifact": "config-settings"}},
+    "env": {
+      "SMALLCAP_RUN": {"type": "string", "description": "Active run batch created by scripts/new_run.py; reports go to a subdirectory of that name under settings /runtime/output_dir."},
+      "SMALL_CAP_DEEPDIVE_DATA_DIR": {"type": "string", "description": "Selects the companion through its data/ directory; it must name the companion's exact data/ child."},
+      "CLAUDE_MACHINE_ID": {"type": "string", "description": "Names this machine's verdict lane, data/metrics/verdicts.jsonl.d/<id>.jsonl."},
+      "CLAUDE_MACHINE_ROLE": {"type": "string", "description": "primary (the default when unset) or secondary; only the primary folds verdict lanes into the full ledger."},
+      "EDGAR_LOCAL_DATA_DIR": {"type": "string", "description": "Absolute edgartools data directory; defaults to the companion's data/edgar-cache."},
+      "EDGAR_CACHE_DIR": {"type": "string", "description": "Absolute edgartools derived cache; defaults to data/edgar-cache/derived in the companion."},
+      "EDGAR_TEST_DIR": {"type": "string", "description": "Absolute edgartools test directory; defaults to data/edgar-cache/tests in the companion."}
+    },
+    "commands": {"cli": "skills/small-cap-deepdive/scripts/config_cli.py"}
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sec", "universe", "sources", "valuation", "runtime"],
+      "description": "Everything the research scripts read: the SEC identity, the market-cap bands and screens, data-source choices, valuation assumptions and where runs write.",
+      "properties": {
+        "sec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["user_agent"],
+          "description": "How requests identify themselves to SEC EDGAR.",
+          "properties": {
+            "user_agent": {
+              "type": "string", "minLength": 1, "x-scope": "per-user", "x-env": "SMALLCAP_SEC_USER_AGENT",
+              "examples": ["AcmeCorp user1@example.com"],
+              "description": "User-Agent sent on every EDGAR request: a name and a contact email.",
+              "x-doc": "SEC requires a declared identity and answers 403 to a blank or malformed one. It is personal data, so set it only in the private companion or the launcher's environment; there is no default and an example value is never used."
+            }
+          }
+        },
+        "universe": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Market-cap bands, the liquidity floor and the SIC review list that shape every candidate universe.",
+          "properties": {
+            "market_cap_max": {
+              "type": "integer", "minimum": 1, "default": 2000000000, "x-scope": "shared",
+              "x-env": "SMALLCAP_MARKET_CAP_MAX", "x-cli": "--max-mcap",
+              "description": "Deep-dive band ceiling in USD: below it a company is band deep and gets the full deep dive."
+            },
+            "watch_band_max": {
+              "type": "integer", "minimum": 1, "default": 5000000000, "x-scope": "shared",
+              "x-env": "SMALLCAP_WATCH_BAND_MAX", "x-cli": "--watch-band-max",
+              "description": "Watch band ceiling in USD: between market_cap_max and this value a company is band watch (theme fit only, no deep dive); above it, band large."
+            },
+            "micro_cap_max": {
+              "type": "integer", "minimum": 1, "default": 500000000, "x-scope": "shared",
+              "x-env": "SMALLCAP_MICRO_CAP_MAX",
+              "description": "Ceiling in USD that run_theme.py --micro uses in place of market_cap_max."
+            },
+            "min_dollar_vol": {
+              "type": "number", "minimum": 0, "default": 100000, "x-scope": "shared",
+              "x-env": "SMALLCAP_MIN_DOLLAR_VOL", "x-cli": "--min-dollar-vol",
+              "description": "Average daily dollar volume below which discover.py drops a company as illiquid."
+            },
+            "sic_review_prefixes": {
+              "type": "array", "uniqueItems": true, "x-scope": "shared", "x-env": "SMALLCAP_SIC_HARD_EXCLUDE",
+              "items": {"type": "string", "pattern": "^[0-9]{1,4}$"},
+              "default": ["2833", "2834", "2835", "2836", "38", "80", "737", "6", "5", "3944"],
+              "description": "SIC prefixes that put a company in Gate 1's review tier: it still passes to the Gate 2 theme-fit judge, flagged for review.",
+              "x-doc": "This is not a kill list (filter_by_sic.sic_classify; SKILL.md, Two-Stage Precision Gate). The list is global: a theme that needs another list uses a separate companion selected with SMALL_CAP_DEEPDIVE_CONFIG. The environment override takes a JSON array."
+            }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which provider supplies each kind of evidence.",
+          "properties": {
+            "insider": {
+              "type": "string", "enum": ["openinsider", "edgar"], "default": "openinsider", "x-scope": "shared",
+              "x-env": "SMALLCAP_INSIDER_SOURCE",
+              "description": "Insider-trade source for deep dives; edgar (Form 4) is not implemented and reports the evidence as unavailable."
+            }
+          }
+        },
+        "valuation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Assumptions behind the reverse DCF, the NAV band and earnings normalization (reference/valuation.md).",
+          "properties": {
+            "wacc": {
+              "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.1, "x-scope": "shared",
+              "x-env": "SMALLCAP_WACC",
+              "description": "Discount rate of the reverse DCF when equity_discount_rate is null."
+            },
+            "equity_discount_rate": {
+              "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1, "default": null, "x-scope": "shared",
+              "description": "Discount rate of the reverse DCF; null means use wacc."
+            },
+            "cap_rate_low": {
+              "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.09, "x-scope": "shared",
+              "x-env": "SMALLCAP_CAP_RATE_LOW",
+              "description": "Low NAV cap rate, the optimistic end of the equity band."
+            },
+            "cap_rate_high": {
+              "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.12, "x-scope": "shared",
+              "x-env": "SMALLCAP_CAP_RATE_HIGH",
+              "description": "High NAV cap rate, the conservative end of the equity band."
+            },
+            "normalize_years": {
+              "type": "integer", "minimum": 1, "maximum": 20, "default": 5, "x-scope": "shared",
+              "x-env": "SMALLCAP_NORMALIZE_YEARS",
+              "description": "Trailing years averaged when a cyclical company's earnings are normalized."
+            },
+            "cyclical_cv_threshold": {
+              "type": "number", "minimum": 0, "default": 0.25, "x-scope": "shared",
+              "x-env": "SMALLCAP_CYCLICAL_CV_THRESHOLD",
+              "description": "EBITDA coefficient of variation above which a company is treated as cyclical and normalized."
+            }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How this machine runs the pipeline and where reports land.",
+          "properties": {
+            "output_dir": {
+              "type": "string", "minLength": 1, "default": "data/reports/smallcap", "x-scope": "per-machine",
+              "x-path": "companion", "x-env": "SMALLCAP_OUTPUT_DIR",
+              "description": "Report root, relative to the companion; SMALLCAP_RUN adds a per-run subdirectory."
+            },
+            "python_cmd": {
+              "type": "string", "minLength": 1, "default": "python", "x-scope": "per-machine",
+              "x-env": "SMALLCAP_PYTHON_CMD",
+              "description": "Interpreter run_theme.py uses for its discover and cheap-pass stages."
+            }
+          }
+        }
+      }
+    }
+  }
+}

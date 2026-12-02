@@ -283,15 +283,10 @@ explicit live acceptance lane for provider behavior.
 
 ## Config Keys
 
-Set in `config.json` (see `config.example.json` for defaults):
-
-| Key | Default | Meaning |
-|---|---|---|
-| `wacc` | 0.10 | Discount rate used in reverse DCF Gordon approximation |
-| `cap_rate_low` | 0.09 | Low cap rate → high equity estimate (optimistic band end) |
-| `cap_rate_high` | 0.12 | High cap rate → low equity estimate (conservative band end) |
-| `normalize_years` | 5 | Trailing years averaged for cyclical normalization |
-| `cyclical_cv_threshold` | 0.25 | EBITDA coefficient-of-variation above which a company is treated as cyclical |
+The assumptions are the `settings /valuation` group of the companion's `config/settings.json`:
+`wacc`, `equity_discount_rate`, `cap_rate_low`, `cap_rate_high`, `normalize_years` and
+`cyclical_cv_threshold`. Their types, defaults and overrides are generated in
+[CONFIG.md](../../../CONFIG.md#fields) from `config.schema.json`.
 
 ---
 
@@ -386,4 +381,4 @@ The following flags describe unavailable inputs and the resulting calculation li
   Phase 3 Contract" above.
 - `data-sources.md`, filing-footnote numeric extraction and limitations behind the
   `concentration_flag` consumed by `buy_eligible`.
-- `config.example.json`, all valuation config keys with defaults.
+- [CONFIG.md](../../../CONFIG.md), all valuation settings with defaults.

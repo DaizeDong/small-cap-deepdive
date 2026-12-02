@@ -10,7 +10,7 @@ and the report records financial evidence, rubric results and unresolved work fo
 
 ## Prerequisites
 
-Complete [configuration setup](config.md#first-time-setup). Fill the SEC identity privately
+Complete the [first setup](../../../CONFIG.md#first-setup). Set `settings /sec/user_agent` privately
 and run `python scripts/verify_config.py --json`. The companion must be a PRIVATE Git
 worktree outside this source. Keep configuration, observations and reports versioned
 there; a local readiness result does not establish live source availability.
@@ -152,9 +152,9 @@ remains unknown and cannot establish a clear result. Check source completion bef
 
 ## Troubleshooting
 
-**EDGAR 403:** Check the selected private `config.json` and replace any blank or example
-`sec_user_agent` with the required real identity. Follow [configuration](config.md); local
-validation alone does not prove SEC acceptance.
+**EDGAR 403:** Check `settings /sec/user_agent` in the selected companion (or
+`SMALLCAP_SEC_USER_AGENT`) and replace any blank or example identity with a real one. See
+[CONFIG.md](../../../CONFIG.md); local validation alone does not prove SEC acceptance.
 
 **CIK unresolved:** Verify the ticker and CIK against a current issuer-identity source and
 retain the returned identity evidence. An unresolved or conflicting mapping remains unavailable.
