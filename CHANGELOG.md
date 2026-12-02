@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [2.0.0] - 2026-12-02
+
+### Changed
+
+- Configuration is defined in advance by `config.schema.json` (config schema 1): one `config/settings.json` document in the PRIVATE companion, grouped into `sec`, `universe`, `sources`, `valuation` and `runtime`, holding overrides only. The loader (`scripts/skill_config.py`) validates it, fills every default and refuses example values; there is no in-repo fallback.
+- `settings /sec/user_agent` is required with no default and may come from `SMALLCAP_SEC_USER_AGENT`; a companion without it is NOT READY instead of sending the old example identity.
+- `sic_hard_exclude` is now `settings /universe/sic_review_prefixes`; its `SMALLCAP_SIC_HARD_EXCLUDE` override takes a JSON array. Each field keeps its `SMALLCAP_<KEY>` environment override, and `--max-mcap`, `--watch-band-max` and `--min-dollar-vol` override their settings for one run.
+- The default report root is `data/reports/smallcap`; a legacy companion that never set `output_dir` keeps `reports/smallcap` through the migration.
+- `CONFIG.md` is generated from the schema, the storage contract and the migrations, and replaces `reference/config.md`. The README carries the generated badge row, and `profile.json` is now `.skill-profile.json`.
+- `scripts/verify_config.py` checks the schema-validated configuration, the output root, the SEC identity's shape and dependency versions; `requirements.txt` adds `jsonschema`.
+
+### Added
+
+- `scripts/config_cli.py` with `where`, `init`, `set`, `unset`, `show`, `doctor` and `migrate`; `migrate` turns a legacy root `config.json` into `config/settings.json` and `.skill-config.json` after a dry run, dropping values copied from the old example template.
+
+### Removed
+
+- `config.contract.json`, `scripts/init_config.py`, `scripts/config.example.json` and `reference/config.md`; `settings.json.example` is generated from the schema's synthetic examples.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added
