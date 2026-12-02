@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [1.0.1] - 2026-12-02
+
+### Added
+
+- `PHILOSOPHY.md` states what the skill optimizes for, what it will not trade away, its boundaries and each principle with its reason and rejected alternative; the SKILL.md invariants link it and are edited together with it.
+- `ROADMAP.md` lists committed public work: dated forensic evidence, the EDGAR Form 4 insider mode, verified catalyst fields, dated gold cohorts, provenance auditing and scorecard composition with uncertainty.
+
 ## [1.0.0] - 2026-12-01
 
 Changes since `7e02b73`; earlier history is in git.
