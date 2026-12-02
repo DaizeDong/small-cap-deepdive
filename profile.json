@@ -1,0 +1,30 @@
+{
+  "selected": {
+    "ROADMAP.md": {
+      "why": "committed public work on evidence, insider data, catalysts, recall and calibration"
+    },
+    "docs/diagrams/": {
+      "why": "README workflow picture of the four entries and the two-stage gate",
+      "watch": [
+        "skills/small-cap-deepdive/SKILL.md",
+        "skills/small-cap-deepdive/workflows/"
+      ]
+    }
+  },
+  "pending": {
+    "README_CN.md": {
+      "why": "a Chinese card for Chinese-speaking users",
+      "until": "the owner marks the repository Chinese-facing"
+    }
+  },
+  "declined": {
+    "CONFIG.md": {
+      "why": "the setup workflow lives in skills/small-cap-deepdive/reference/config.md, which setup loads and README links",
+      "reopen": "configuration instructions are needed outside the skill's own setup step"
+    },
+    "DATA.md": {
+      "why": "companion initialization is in the configuration reference and ledger lanes in the track-forward reference",
+      "reopen": "users must relocate the companion or apply a storage migration"
+    }
+  }
+}

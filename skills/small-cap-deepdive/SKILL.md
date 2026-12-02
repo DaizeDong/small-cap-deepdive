@@ -13,7 +13,9 @@ skill's directory (the one holding this file).
 
 ## Invariants
 
-Read [cognitive priors](reference/cognitive-priors.md) before interpreting any output.
+Read [cognitive priors](reference/cognitive-priors.md) before interpreting any output. Before changing an
+invariant, read [PHILOSOPHY.md](../../PHILOSOPHY.md) for its reason and rejected alternative, and
+edit both in one commit.
 
 1. **Data and judgment are separate.** Python retrieves and parses filings and computes
    financials and mechanical eligibility (`buy_eligible`); the judgment layer applies the rubric

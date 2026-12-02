@@ -20,8 +20,8 @@ computes valuation and a mechanical `buy_eligible` gate. The model then applies 
 with base rates and forced disconfirmation. Zero buys is a valid result.
 
 It is not large-cap or sell-side coverage, factor or quant screening, a trading signal, or an
-execution tool, and its ratings are not a proven predictive edge. The rules behind this split
-are the invariants at the top of [SKILL.md](skills/small-cap-deepdive/SKILL.md).
+execution tool, and its ratings are not a proven predictive edge. The reasons behind this split,
+and the alternatives it rejects, are in [PHILOSOPHY.md](PHILOSOPHY.md).
 
 ## Install
 
@@ -63,7 +63,11 @@ commands are in [SKILL.md](skills/small-cap-deepdive/SKILL.md).
   in this repository; its layout is declared in [storage.contract.json](storage.contract.json).
 - Calibration needs matured verdicts; an unscored ledger has unknown calibration.
 
-Releases are listed in [CHANGELOG.md](CHANGELOG.md).
+## Documentation
+
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+- [ROADMAP.md](ROADMAP.md)
+- [CHANGELOG.md](CHANGELOG.md)
 
 ## Acknowledgements and Citation
 
