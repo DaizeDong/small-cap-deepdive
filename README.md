@@ -1,5 +1,9 @@
 # small-cap-deepdive
 
+<!-- generated:languages -->
+**English** | [简体中文](README_CN.md)
+<!-- /generated:languages -->
+
 A Claude Code skill that researches neglected small-cap and microcap US equities from SEC filings:
 it builds a candidate universe by theme, ticker or event, screens filing risks mechanically, and
 prepares falsifiable company reports for human due diligence.
@@ -29,9 +33,11 @@ and the alternatives it rejects, are in [PHILOSOPHY.md](PHILOSOPHY.md).
 
 ## Install
 
-```
+<!-- generated:install -->
+```text
 /plugin install github:DaizeDong/small-cap-deepdive
 ```
+<!-- /generated:install -->
 
 Then install the dependencies and create the PRIVATE companion that holds your configuration
 and every real run:
@@ -69,9 +75,11 @@ commands are in [SKILL.md](skills/small-cap-deepdive/SKILL.md).
 
 ## Documentation
 
+<!-- generated:docs -->
 - [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md)
 - [ROADMAP.md](ROADMAP.md)
+<!-- /generated:docs -->
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## Acknowledgements and Citation

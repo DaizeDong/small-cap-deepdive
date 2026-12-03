@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "creator_language": "zh-CN",
   "selected": {
     "ROADMAP.md": {
       "why": "committed public work on evidence, insider data, catalysts, recall and calibration"
@@ -10,12 +11,6 @@
         "skills/small-cap-deepdive/SKILL.md",
         "skills/small-cap-deepdive/workflows/"
       ]
-    }
-  },
-  "pending": {
-    "README_CN.md": {
-      "why": "a Chinese card for Chinese-speaking users",
-      "until": "the owner marks the repository Chinese-facing"
     }
   },
   "declined": {
