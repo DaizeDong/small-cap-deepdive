@@ -13,6 +13,7 @@
       ]
     }
   },
+  "pending": {},
   "declined": {
     "DATA.md": {
       "why": "companion setup and upgrades are in CONFIG.md and ledger lanes in the track-forward reference",
