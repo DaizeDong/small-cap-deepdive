@@ -6,7 +6,7 @@ SEC EDGAR 全文检索(实测端点) → 提取 ticker/CIK/SIC → yfinance 市�
 用法:
     python discover.py --theme "AI agents" --max-mcap 2e9
     python discover.py --theme "AI agents,agentic,AI agent" --forms 10-K,10-Q
-输出:reports/smallcap/universe_<theme>_<date>.csv
+输出:<active run>/universe_<theme>_<date>.csv (layout node runs)
 """
 from __future__ import annotations
 import argparse

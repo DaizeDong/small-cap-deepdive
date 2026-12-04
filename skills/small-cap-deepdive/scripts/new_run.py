@@ -2,7 +2,8 @@
 
 Without --input-hash, allocation hashes canonical UTF-8 JSON containing label,
 note and the nonsecret config snapshot: sorted keys, compact separators and
-ensure_ascii=False. Resume always requires an explicit SHA256.
+ensure_ascii=False. Resume always requires an explicit SHA256. The run folder lives in the layout node `runs`;
+the manifest records that node's companion-relative path, never an absolute one.
 """
 from __future__ import annotations
 import argparse
@@ -15,7 +16,7 @@ import sys
 from urllib.parse import quote
 import uuid
 
-from _common import setting, output_root, prove_output_path, today, validate_run_name
+from _common import setting, output_root, prove_output_path, today, validate_run_name, layout
 from _output_paths import authorize_output
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -79,11 +80,11 @@ def resume(root, name, expected_hash):
             'run_label', 'run_name', 'created', 'skill_commit', 'note', 'input_hash', 'reports_root'))
             or type(manifest['skill_dirty']) not in (bool, type(None))):
         raise ValueError('resume manifest field types are invalid')
-    if (manifest['run_name'] != name or manifest['reports_root'] != str(root)
+    if (manifest['run_name'] != name
             or _input_hash(manifest['input_hash']) != expected_hash
             or not isinstance(manifest['config_snapshot'], dict)
             or state != name):
-        raise ValueError('resume manifest hash, root or run identity does not match')
+        raise ValueError('resume manifest hash or run identity does not match')
     return name
 
 
@@ -125,7 +126,8 @@ def main(argv=None):
             raise RuntimeError('could not allocate an exclusive run directory')
         manifest = {'run_label': args.label, 'run_name': name, 'created': created,
                     'skill_commit': commit, 'skill_dirty': dirty, 'note': args.note,
-                    'config_snapshot': snapshot, 'input_hash': input_hash, 'reports_root': str(root)}
+                    'config_snapshot': snapshot, 'input_hash': input_hash,
+                    'reports_root': layout().relative('runs')[1]}
         for filename, text in (
                 ('_run.json', json.dumps(manifest, indent=2, ensure_ascii=False)+'\n'),
                 ('_run_state.txt', name+'\n')):

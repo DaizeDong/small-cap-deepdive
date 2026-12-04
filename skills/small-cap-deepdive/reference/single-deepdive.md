@@ -24,7 +24,7 @@ REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "scripts"); from _comm
 export REPORTS_ROOT
 ```
 
-Outputs land in the absolute PRIVATE `$REPORTS_ROOT` directory with a `_run.json` manifest. Before handing paths to another agent, expand `REPORTS_ROOT` to its actual value. With no active run, the runtime uses the unbatched private reports root.
+Outputs land in the absolute PRIVATE `$REPORTS_ROOT` directory with a `_run.json` manifest. Before handing paths to another agent, expand `REPORTS_ROOT` to its actual value. With no active run, outputs go to the PRIVATE run named `unbatched`.
 
 ---
 

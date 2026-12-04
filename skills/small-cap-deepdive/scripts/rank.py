@@ -1,7 +1,7 @@
 """
 rank.py — 聚合 deep dive 报告,产出主题级排序
 
-读 reports/smallcap/report_*.md,提取评级/置信度,结合 cheap pass 体检分 +
+读 <active run>/report_*.md,提取评级/置信度,结合 cheap pass 体检分 +
 deepdive JSON 的硬数据,产出排序表。AVOID/kill-flag>=2 一律沉底(不靠高分捞回)。
 
 NOTE — watch-band companies (band="watch", $2-5B market cap) are NOT ranked here.
@@ -13,7 +13,7 @@ This file naturally ranks only deep-band companies that completed a full deep-di
     python scripts/rank.py
     python scripts/rank.py --slug railcar
     python scripts/rank.py --input /path/to/reports/
-输出: reports/smallcap/RANKING.md
+输出: <active run>/RANKING.md
 """
 from __future__ import annotations
 import argparse

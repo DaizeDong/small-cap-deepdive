@@ -59,7 +59,7 @@ imports it.
 
 **SIC missing -> keep for LLM:** Retain companies without a SIC code and pass them to Gate 2. A missing or unusual classification does not establish that the operating business falls outside the theme.
 
-Review these defaults for each theme, including whether 737x needs additional review for a software theme. The setting is **`settings /universe/sic_review_prefixes`** (`string[]` of SIC prefixes; [CONFIG.md](../../../CONFIG.md)). It is global, with no per-theme override: to run a theme against a different list, point `SMALL_CAP_DEEPDIVE_CONFIG` at a separate PRIVATE companion whose `config/settings.json` sets its own list, and unset `SMALL_CAP_DEEPDIVE_DATA_DIR` so it cannot select another companion.
+Review these defaults for each theme, including whether 737x needs additional review for a software theme. The setting is **`settings /universe/sic_review_prefixes`** (`string[]` of SIC prefixes; [CONFIG.md](../../../CONFIG.md)). It is global, with no per-theme override: to run a theme against a different list, point `SMALL_CAP_DEEPDIVE_CONFIG` at a separate PRIVATE companion whose `config/settings.json` sets its own list; its runs and verdicts then live in that companion too.
 
 ### SIC reverse-recall floor
 

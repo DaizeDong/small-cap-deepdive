@@ -12,7 +12,7 @@ prepares falsifiable company reports for human due diligence.
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v2.0.2](https://img.shields.io/badge/Version-v2.0.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 [![Depends: edgartools MIT](https://img.shields.io/badge/Depends-edgartools%20MIT-green)](https://github.com/dgunning/edgartools)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
@@ -70,7 +70,7 @@ commands are in [SKILL.md](skills/small-cap-deepdive/SKILL.md).
 - Theme Gate 2 and the deep-dive fan-out run through a configured Workflow host; without its
   result those stages stay incomplete.
 - Real configuration, reports and the verdict ledger live only in the PRIVATE companion, never
-  in this repository; its layout is declared in [storage.contract.json](storage.contract.json).
+  in this repository; its layout is declared in [layout.json](layout.json).
 - Calibration needs matured verdicts; an unscored ledger has unknown calibration.
 
 ## Documentation

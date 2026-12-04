@@ -49,7 +49,7 @@ REPORTS_ROOT="$(python -c 'import sys; sys.path.insert(0, "scripts"); from _comm
 export REPORTS_ROOT
 ```
 
-Without `SMALLCAP_RUN` the unbatched PRIVATE reports root is used. Expand `REPORTS_ROOT` to its
+Without `SMALLCAP_RUN` outputs go to the PRIVATE run named `unbatched`. Expand `REPORTS_ROOT` to its
 absolute value before handing a path to another agent. Concurrency and SIC sidecar ownership:
 [discovery contract](reference/discovery-engine.md#sidecar-isolation).
 
@@ -147,8 +147,8 @@ PRIVATE companion must be an existing Git worktree outside this source. Set
 `python scripts/verify_config.py --json`; a missing or example identity is NOT READY. This
 checks local prerequisites, not live provider or model availability. `scripts/config_cli.py`
 (`where`, `init`, `set`, `unset`, `show`, `doctor`, `migrate`) is the only writer of
-configuration. Companion artifacts and their retention are declared in the repository's
-`storage.contract.json`.
+configuration. Every companion file (runs, the verdict ledger and its lanes, the scorecard and the
+machine-local SEC cache) is a node of the repository's `layout.json`.
 
 ## Data-Source Reuse
 

@@ -10,7 +10,7 @@
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v2.0.2](https://img.shields.io/badge/Version-v2.0.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v2](https://img.shields.io/badge/Config%20Schema-v2-informational)](CONFIG.md)
 [![Depends: edgartools MIT](https://img.shields.io/badge/Depends-edgartools%20MIT-green)](https://github.com/dgunning/edgartools)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
@@ -55,7 +55,7 @@ pip install -e "$(git config --get fleet.guards)"   # companion resolver
 
 - 文件数据比实际报送晚一到四天；yfinance 和 OpenInsider 免费，但只是图方便的数据源，不稳定。EDGAR Form 4 模式还没实现。
 - 主题流程的 Gate 2 和深挖的并行分发要靠配置好的 Workflow 宿主来跑；拿不到它的结果，这两步就一直算未完成。
-- 真实的配置、报告和判定账本只放在 PRIVATE 伴生仓里，从不进这个仓库；伴生仓的布局声明在 [storage.contract.json](storage.contract.json)。
+- 真实的配置、报告和判定账本只放在 PRIVATE 伴生仓里，从不进这个仓库；伴生仓的布局声明在 [layout.json](layout.json)。
 - 校准要等判定到期才能做；账本还没打分时，校准情况就是未知。
 
 ## 文档

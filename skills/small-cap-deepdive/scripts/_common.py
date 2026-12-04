@@ -26,19 +26,45 @@ CONFIG_SETUP_HINT = (
 )
 
 
+_LAYOUT = None
+UNBATCHED_RUN = 'unbatched'
+
+
+def layout():
+    """This skill's layout.json bound to its PRIVATE companion (fleet_guards.runtime.layout)."""
+    global _LAYOUT
+    if _LAYOUT is None:
+        try:
+            from fleet_guards.runtime import layout as load_layout
+        except ImportError as exc:
+            raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
+        _LAYOUT = load_layout(source_root=_REPO)
+    return _LAYOUT
+
+
+def _layout_error():
+    from fleet_guards.runtime import layout_module
+    return layout_module().LayoutError
+
+
 def _companion_root():
-    """Use the installed fleet-guards resolver, bound to this consumer including linked worktrees."""
+    """The companion root the layout resolves (explicit SMALL_CAP_DEEPDIVE_CONFIG, then the sibling)."""
     try:
-        from fleet_guards.runtime import companion_resolver
-    except ImportError as exc:
-        raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    companion = companion_resolver(source_root=_REPO).resolve_companion_root('small-cap-deepdive')
+        companion = layout().companion_root(required=False)
+    except _layout_error() as exc:
+        raise ConfigNotInitialized(str(exc)) from None
     if companion is None:
         raise ConfigNotInitialized(CONFIG_SETUP_HINT)
-    selected_data = os.environ.get('SMALL_CAP_DEEPDIVE_DATA_DIR')
-    if selected_data and Path(selected_data).expanduser().resolve() != (Path(companion) / 'data').resolve():
-        raise ConfigNotInitialized('SMALL_CAP_DEEPDIVE_DATA_DIR must select the companion data/ directory')
     return prove_companion_root(companion)
+
+
+def node_path(address, **params) -> Path:
+    """The companion path of a layout node; raises ConfigNotInitialized without a companion."""
+    _companion_root()
+    try:
+        return layout().path(address, **params)
+    except _layout_error() as exc:
+        raise ConfigNotInitialized(str(exc)) from None
 
 
 _CLI: dict = {}
@@ -93,13 +119,8 @@ UA = _LazyMapping(lambda: {'User-Agent': setting('/sec/user_agent')})
 
 
 def output_root() -> Path:
-    """Return the absolute PRIVATE unbatched root without creating directories."""
-    import skill_config
-    try:
-        path = config().path('settings', '/runtime/output_dir')
-    except skill_config.ConfigProblem as exc:
-        raise ConfigNotInitialized(f'{type(exc).__name__}: {exc}') from None
-    return prove_output_path(path)
+    """Return the absolute PRIVATE runs root (layout node `runs`) without creating directories."""
+    return prove_output_path(node_path('runs'))
 
 
 def validate_run_name(name: str) -> str:
@@ -116,10 +137,9 @@ def validate_run_name(name: str) -> str:
 
 
 def reports_dir() -> Path:
+    """The active run's folder in the runs node: SMALLCAP_RUN, or the run named unbatched."""
     root = output_root()
-    run = os.environ.get('SMALLCAP_RUN', '')
-    if not run:
-        return root
+    run = os.environ.get('SMALLCAP_RUN', '') or UNBATCHED_RUN
     destination = prove_output_path(root/validate_run_name(run))
     if destination.parent != root or destination.name != run:
         raise ValueError('active run escapes its configured root')
@@ -141,7 +161,8 @@ _EDGAR_CACHE_PATHS = None
 def init_edgar() -> None:
     global _EDGAR_CACHE_PATHS
     identity = setting('/sec/user_agent')
-    cache = _companion_root() / 'data' / 'edgar-cache'
+    _companion_root()
+    cache = layout().path('edgar-cache')
     defaults = {
         'EDGAR_LOCAL_DATA_DIR': cache,
         'EDGAR_CACHE_DIR': cache / 'derived',
@@ -151,15 +172,18 @@ def init_edgar() -> None:
     for name, default in defaults.items():
         selected = Path(os.environ[name]).expanduser() if os.environ.get(name) else default
         if not selected.is_absolute():
-            raise ConfigNotInitialized(name + ' must select an absolute PRIVATE cache path')
-        paths[name] = prove_output_path(selected)
+            raise ConfigNotInitialized(name + ' must select an absolute cache path')
+        selected = selected.resolve()
+        if selected.is_relative_to(_REPO):
+            raise ConfigNotInitialized(name + ' must be outside the tool source')
+        paths[name] = selected
     if 'edgar' in sys.modules and _EDGAR_CACHE_PATHS != paths:
         raise ConfigNotInitialized(
             'EDGAR was loaded before this private cache was selected. '
             'Run this tool in a fresh Python process so its HTTP cache uses the companion.')
     paths['EDGAR_LOCAL_DATA_DIR'].mkdir(parents=True, exist_ok=True)
     # Configure all library storage before import, including inherited stale environments.
-    os.environ.update({name: str(prove_output_path(path)) for name, path in paths.items()})
+    os.environ.update({name: str(path) for name, path in paths.items()})
     from edgar import set_identity
     set_identity(identity)
     _EDGAR_CACHE_PATHS = paths

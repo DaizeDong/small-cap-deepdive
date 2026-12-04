@@ -1,0 +1,62 @@
+{
+  "layout_version": 2,
+  "skill": "small-cap-deepdive",
+  "companion": {
+    "config": {
+      "nodes": {
+        "settings": {
+          "path": "settings.json",
+          "format": "json",
+          "description": "SEC identity, market-cap bands and screens, evidence sources, valuation assumptions and the interpreter; overrides only, never copies of defaults."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "runs": {
+          "path": "runs",
+          "type": "tree",
+          "protect": true,
+          "description": "One folder per research batch, named by its run id: the run manifest, every stage output with its receipt, deep-dive and valuation data, reports, rankings and the verdict block. Research done without a batch goes to the run named unbatched. A run is evidence for its verdicts and is never rebuilt."
+        },
+        "verdicts": {
+          "path": "verdicts",
+          "description": "Track-forward calibration: every recorded verdict and its later outcome.",
+          "nodes": {
+            "verdict-ledger": {
+              "path": "ledger.jsonl",
+              "format": "jsonl",
+              "protect": true,
+              "schema": "reference/track-forward.md; synthetic example metrics/verdicts.jsonl.example",
+              "description": "The full verdict ledger, one row per ticker and verdict date; scoring, backfill and adjudication rewrite it whole under a lock and fold the lanes in. Rows are never deleted."
+            },
+            "verdict-lanes": {
+              "path": "lanes",
+              "entry": "{machine}.jsonl",
+              "format": "jsonl",
+              "protect": true,
+              "schema": "reference/track-forward.md; same rows as the ledger",
+              "description": "New verdicts, appended to the recording machine's own lane until the next ledger rewrite folds them in and removes the lane."
+            },
+            "scorecard": {
+              "path": "scorecard.md",
+              "format": "md",
+              "rebuild": "python skills/small-cap-deepdive/scripts/track_forward.py --scorecard",
+              "description": "Calibration scorecard derived from the ledger and lanes; never a source of truth."
+            }
+          }
+        }
+      }
+    }
+  },
+  "local": {
+    "nodes": {
+      "edgar-cache": {
+        "path": "edgar",
+        "type": "tree",
+        "rebuild": "refilled from SEC on demand",
+        "description": "SEC responses cached by the filing library; refetchable and never evidence for a verdict."
+      }
+    }
+  }
+}

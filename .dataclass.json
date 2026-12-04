@@ -4,7 +4,7 @@
     "TOOL    = code, SKILL.md, docs. Public, hand-written, contains no data.",
     "FIXTURE = tests and examples. Public, but SYNTHETIC and produced by tools/make_fixtures.py.",
     "DATA    = anything a real run produced. Versioned in the PRIVATE companion, never here.",
-    "          Resolve the companion through fleet_guards.runtime.companion_resolver. The tool ships only schemas.",
+    "          Resolve it through fleet_guards.runtime.layout (layout.json). The tool ships only schemas.",
     "SEALED  = a path that held real data once and must stay dead. No code resolves it any more,",
     "          so it is owed no schema, only the guarantee that it never comes back.",
     "Enforced by tools/data_boundary.py from the fleet-guards checkout (git config fleet.guards), through .githooks."
@@ -15,7 +15,9 @@
     "metrics/verdicts.jsonl.d/",
     "metrics/scorecard.md",
     "edgar-cache/",
-    "reports/"
+    "reports/",
+    "runs/",
+    "verdicts/"
   ],
   "data_sealed": [
     "docs/2026-06-19-validation-report.md",
@@ -98,7 +100,7 @@
     "metrics/verdicts.jsonl.example",
     "metrics/scorecard.md.example"
   ],
-  "_data_home": "<companion>/data/ of the PRIVATE small-cap-deepdive-config companion beside this repository (override with $SMALL_CAP_DEEPDIVE_CONFIG or $SMALL_CAP_DEEPDIVE_DATA_DIR); no home-directory location. New verdicts go to metrics/verdicts.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl (for example node-a.jsonl), one lane per machine, folded into metrics/verdicts.jsonl on the primary.",
+  "_data_home": "The PRIVATE small-cap-deepdive-config companion beside this repository (override with $SMALL_CAP_DEEPDIVE_CONFIG); layout.json names every node and fleet_guards.runtime.layout resolves it, with no in-repo or home-directory fallback. Research batches go to data/runs/<run>; new verdicts go to data/verdicts/lanes/<CLAUDE_MACHINE_ID>.jsonl (for example node-a.jsonl), one lane per machine, folded into data/verdicts/ledger.jsonl by the next ledger rewrite.",
   "tool": [
     "docs/diagrams/workflow-en.dot",
     "docs/diagrams/workflow-en.png"

@@ -1,11 +1,65 @@
 {
   "transitions": [
     {
-      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "from": 0,
+      "to": 1,
+      "kind": "transform",
+      "module": "0001_from_legacy.py",
       "summary": "Adopt config.schema.json: the flat root config.json becomes config/settings.json grouped into sec, universe, sources, valuation and runtime; values copied from the old example template are dropped, and a legacy companion that never set output_dir keeps reports/smallcap",
-      "legacy_markers": ["config.json"],
-      "sources": ["config.json"],
-      "retire": ["/schema_version"]
+      "legacy_markers": [
+        "config.json"
+      ],
+      "sources": [
+        "config.json"
+      ],
+      "retire": [
+        "/schema_version"
+      ]
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "kind": "layout",
+      "layout": "v2.json",
+      "summary": "Adopt layout.json: research batches move from data/reports/smallcap to the runs node (data/runs), the verdict ledger, lanes and scorecard to data/verdicts, and the SEC cache to the machine-local root; settings /runtime/output_dir and SMALL_CAP_DEEPDIVE_DATA_DIR are retired because the layout fixes where runs live. A byte-identical imported copy of the ledger and scorecard, the superseded storage receipt, old history bundles and retired source residue are deleted; the companion's Git history keeps them.",
+      "legacy_env": [
+        "SMALL_CAP_DEEPDIVE_DATA_DIR",
+        "SMALLCAP_OUTPUT_DIR"
+      ],
+      "retire": [
+        "/runtime/output_dir"
+      ],
+      "data_moves": [
+        {
+          "from": "data/reports/smallcap",
+          "to": "data/runs"
+        },
+        {
+          "from": "data/metrics/verdicts.jsonl",
+          "to": "data/verdicts/ledger.jsonl"
+        },
+        {
+          "from": "data/metrics/verdicts.jsonl.d",
+          "to": "data/verdicts/lanes"
+        },
+        {
+          "from": "data/metrics/scorecard.md",
+          "to": "data/verdicts/scorecard.md"
+        }
+      ],
+      "data_deletes": [
+        "imports/legacy-migrated-20260820/data/metrics/verdicts.jsonl",
+        "imports/legacy-migrated-20260820/data/metrics/scorecard.md",
+        "data/maintenance/storage-convergence.json",
+        "data/migrations/fleet-history-20261003/PRESERVATION.json",
+        "data/migrations/fleet-history-20261003/small-cap-deepdive-all-refs.bundle",
+        "data/migrations/fleet-history-20261003/small-cap-deepdive-public-current-all-refs-a09.bundle",
+        "data/migrations/fleet-history-20261003/small-cap-deepdive-updated-all-refs-0210.bundle",
+        "data/retired-source-residue/docs/backtest-2026-06/_before_blowup_avoid.json",
+        "data/retired-source-residue/docs/backtest-2026-06/_extract.log",
+        "data/retired-source-residue/docs/backtest-2026-06/_extract_fast.log",
+        "data/retired-source-residue/docs/backtest-2026-06/_rerun_nonfin.log"
+      ]
     }
   ]
 }

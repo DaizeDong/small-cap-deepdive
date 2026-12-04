@@ -34,18 +34,18 @@ Usage (REPORTS_ROOT is the resolved absolute private path):
     # Backfill null entry_price / benchmark_entry_price for seeded verdicts:
     python scripts/track_forward.py --backfill
 
-Output: _metrics_dir()/verdicts.jsonl and _metrics_dir()/scorecard.md.
---record appends to this machine's lane, _metrics_dir()/verdicts.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl
-(an unset id fails). Readers merge the full ledger with every lane. --score, --backfill,
---adjudicate and --scorecard run on either machine: a rewrite folds the lanes into
-verdicts.jsonl and deletes each lane it read whose size has not changed since.
-_metrics_dir() uses the same companion root as configuration and reports, then
-selects its data/metrics child. SMALL_CAP_DEEPDIVE_DATA_DIR must select that
-companion data/ child. These are versioned companion DATA, never paths inside this tool repo.
+Output: the layout nodes verdict-ledger (data/verdicts/ledger.jsonl) and scorecard
+(data/verdicts/scorecard.md) of the PRIVATE companion (layout.json).
+--record appends to this machine's lane, node verdict-lanes (data/verdicts/lanes/<CLAUDE_MACHINE_ID>.jsonl;
+an unset id fails). Readers merge the full ledger with every lane. --score, --backfill,
+--adjudicate and --scorecard run on either machine: a rewrite folds the lanes into the
+ledger and deletes each lane it read whose size has not changed since. The companion is the
+one configuration resolves (SMALL_CAP_DEEPDIVE_CONFIG, else the sibling); these are versioned
+companion DATA, never paths inside this tool repo.
 
 Notes:
     --backfill is the correct way to add prices to existing rows with null entry prices.
-    Do NOT use --record for tickers already in verdicts.jsonl (dup-detection will warn+skip).
+    Do NOT use --record for tickers already in the ledger (dup-detection will warn+skip).
     --backfill is idempotent: rows with non-null entry_price are skipped.
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ from typing import Any
 
 # Add tools dir to path for _common import
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import ConfigNotInitialized, today, _companion_root
+from _common import ConfigNotInitialized, today, node_path, layout
 from _output_paths import prove_output_path, prepare_output
 
 # v0.3.3 refactor, the scoring MATH and the P8 recall-floor audit were extracted into sibling
@@ -95,28 +95,25 @@ REPO = Path(__file__).resolve().parents[3]
 SKILL = "small-cap-deepdive"
 
 
-def _metrics_dir() -> Path:
-    return prove_output_path(_companion_root() / 'data' / 'metrics')
-
-
 def _verdicts_file() -> Path:
-    """The full ledger. --score, --backfill and --adjudicate rewrite it, on either machine."""
-    return _metrics_dir() / "verdicts.jsonl"
+    """The full ledger (node verdict-ledger). --score, --backfill and --adjudicate rewrite it, on either machine."""
+    return prove_output_path(node_path("verdict-ledger"))
 
 
-def _verdict_lanes_dir() -> Path:
-    """New verdicts land here first, one `<CLAUDE_MACHINE_ID>.jsonl` lane per machine, so two
-    machines never append to the same file. A full-ledger rewrite folds them in."""
-    return _metrics_dir() / "verdicts.jsonl.d"
+def _verdict_lanes() -> list[Path]:
+    """Every machine's lane (node verdict-lanes): new verdicts land there first, one
+    `<CLAUDE_MACHINE_ID>.jsonl` per machine, so two machines never append to the same file."""
+    node_path("verdict-ledger")
+    return sorted(prove_output_path(path) for path, _params in layout().entries("verdict-lanes"))
 
 
 def _own_lane() -> Path:
     from machine_role import machine_id
-    return _verdict_lanes_dir() / f"{machine_id()}.jsonl"
+    return prove_output_path(node_path("verdict-lanes", machine=machine_id()))
 
 
 def _scorecard_file() -> Path:
-    return _metrics_dir() / "scorecard.md"
+    return prove_output_path(node_path("scorecard"))
 
 
 DEFAULT_HORIZON_MONTHS = 12
@@ -389,7 +386,7 @@ def _load_verdicts() -> list[dict]:
     already in the full ledger is a copy a rewrite has folded in; the full ledger's row wins."""
     try:
         path = _verdicts_file().resolve()
-        lanes_dir = _verdict_lanes_dir().resolve()
+        lane_files = _verdict_lanes()
     except ConfigNotInitialized:
         return []
     try:
@@ -399,10 +396,10 @@ def _load_verdicts() -> list[dict]:
     rows = _parse_ledger(content, path.name) if content is not None else []
     seen = {(row.get("ticker"), row.get("verdict_date")) for row in rows}
     lanes = {}
-    for lane in sorted(lanes_dir.glob("*.jsonl")) if lanes_dir.is_dir() else []:
+    for lane in lane_files:
         lane_bytes = lane.read_bytes()
         lanes[lane] = len(lane_bytes)
-        for row in _parse_ledger(lane_bytes, f"{lanes_dir.name}/{lane.name}"):
+        for row in _parse_ledger(lane_bytes, f"lanes/{lane.name}"):
             key = (row.get("ticker"), row.get("verdict_date"))
             if key not in seen:
                 seen.add(key)
@@ -634,7 +631,7 @@ def _signals_snapshot(signals: dict | None) -> dict | None:
             "staleness_note": own.get("staleness_note"),
         }
 
-    # Stamp the firewall provenance so a reader of verdicts.jsonl cannot mistake this for an input.
+    # Stamp the firewall provenance so a reader of the ledger cannot mistake this for an input.
     if snap:
         snap["diagnostic_only"] = True
         return snap
@@ -845,7 +842,7 @@ def _build_verdicts_from_json(path: Path) -> list[dict]:
 def cmd_record(args) -> None:
     """--record: ingest one or more verdicts.
 
-    Dup-detection: if (ticker, verdict_date) already exists in verdicts.jsonl, the row is
+    Dup-detection: if (ticker, verdict_date) already exists in the ledger or a lane, the row is
     SKIPPED with a warning. Do NOT use --record to add prices to existing seeded rows —
     use --backfill for that purpose. --backfill is idempotent and correctly fills null
     entry_price / benchmark_entry_price in-place without creating duplicate rows.
@@ -894,11 +891,11 @@ def cmd_backfill(args) -> None:
     are skipped. Saves atomically via _save_verdicts.
 
     This is the correct way to populate prices for seeded verdicts. Do not use --record
-    for tickers already in verdicts.jsonl (dup-detection will warn and skip).
+    for tickers already in the ledger (dup-detection will warn and skip).
     """
     rows = _load_verdicts()
     if not rows:
-        print("No verdicts found in verdicts.jsonl.")
+        print("No verdicts found in the ledger.")
         return
 
     filled = 0
@@ -1115,7 +1112,7 @@ def cmd_score(args) -> None:
 # ---------------------------------------------------------------------------
 
 def cmd_scorecard(args) -> None:
-    """--scorecard: aggregate scored verdicts and write metrics/scorecard.md."""
+    """--scorecard: aggregate scored verdicts and write the scorecard node (data/verdicts/scorecard.md)."""
     destination = prove_output_path(_scorecard_file())
     rows = _load_verdicts()
     today_str = _today()
@@ -1137,7 +1134,7 @@ def cmd_scorecard(args) -> None:
         "# Track-Forward Calibration Scorecard",
         "",
         f"> Generated: {today_str}",
-        f"> Verdicts file: `metrics/verdicts.jsonl`",
+        f"> Verdicts file: `data/verdicts/ledger.jsonl`",
         f"> Benchmark: {DEFAULT_BENCHMARK} (Russell 2000 small-cap ETF)",
         f"> Returns: dividend-adjusted total return (yfinance auto_adjust=True)",
         "",
@@ -1503,7 +1500,7 @@ def main() -> int | None:
     ap.add_argument("--score", action="store_true",
                     help="Score all matured unscored verdicts")
     ap.add_argument("--scorecard", action="store_true",
-                    help="Write metrics/scorecard.md")
+                    help="Write the scorecard node, data/verdicts/scorecard.md")
     ap.add_argument("--status", action="store_true",
                     help="Show pending/matured/scored counts")
     ap.add_argument("--backfill", action="store_true",

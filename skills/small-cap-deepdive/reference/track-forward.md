@@ -10,22 +10,20 @@ The verdict ledger preserves the original decision and its evidence while outcom
 adds realized returns. Internal consistency of a rubric does not establish predictive value.
 Current calibration remains unknown until supported outcomes exist.
 
-**Where the verdict log lives.** `fleet_guards.runtime.companion_resolver(source_root=...).resolve_data_dir("small-cap-deepdive")`
-selects `<companion>/data`; [CONFIG.md](../../../CONFIG.md#first-setup)
-describes the configuration discovery order; DATA uses this resolver and the same destination checks. Uninitialized storage raises
-`DataDirNotInitialized` with setup instructions. There is no public-source fallback.
-The files are `<private data dir>/metrics/verdicts.jsonl` and
-`<private data dir>/metrics/scorecard.md`, versioned in the PRIVATE companion. `--record` does
-not touch `verdicts.jsonl`: it appends to this machine's lane
-`<private data dir>/metrics/verdicts.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl` (for example `node-a.jsonl`;
-an unset id fails), so two machines never write the same file. Every reader merges the full
-ledger with all lanes, and the full ledger's row wins for a repeated (ticker, verdict_date).
-`--score`, `--backfill`, `--adjudicate` and `--scorecard` run on either machine; their rewrite
-folds the lanes into `verdicts.jsonl` and deletes each lane it read whose size has not changed
-since. If both machines rewrite on the same day, the nightly sync reports the conflict and a
-person merges it. Bare
-`metrics/...` paths below refer to this private directory. The public source contains only
-generated `verdicts.jsonl.example` and `scorecard.md.example` schemas.
+**Where the verdict log lives.** `fleet_guards.runtime.layout(source_root=...)` compiles the
+repository's `layout.json` and resolves the PRIVATE companion the configuration uses
+([CONFIG.md](../../../CONFIG.md#first-setup) describes the discovery order). An uninitialized
+companion stops with setup instructions; there is no public-source fallback. The ledger is node
+`verdict-ledger` (`data/verdicts/ledger.jsonl`) and the scorecard node `scorecard`
+(`data/verdicts/scorecard.md`), versioned in the companion. `--record` does not touch the ledger:
+it appends to this machine's lane, node `verdict-lanes` (`data/verdicts/lanes/<CLAUDE_MACHINE_ID>.jsonl`,
+for example `node-a.jsonl`; an unset id fails), so two machines never write the same file. Every
+reader merges the full ledger with all lanes, and the full ledger's row wins for a repeated
+(ticker, verdict_date). `--score`, `--backfill`, `--adjudicate` and `--scorecard` run on either
+machine; their rewrite folds the lanes into the ledger and deletes each lane it read whose size has
+not changed since. If both machines rewrite on the same day, the nightly sync reports the conflict
+and a person merges it. The schema below is called `verdicts.jsonl` after its example; the public
+source contains only the generated `verdicts.jsonl.example` and `scorecard.md.example` schemas.
 
 ---
 
@@ -378,10 +376,10 @@ current rate or live performance; retain their provenance for private review.
 ## Cross-References
 
 - **`scripts/track_forward.py`**, implementation (record, score, scorecard, status)
-- **`<private data dir>/metrics/verdicts.jsonl`**, the append-only verdict log (out-of-repo; schema
-  in the repo at `metrics/verdicts.jsonl.example`)
-- **`<private data dir>/metrics/scorecard.md`**, generated calibration report (out-of-repo; schema
-  in the repo at `metrics/scorecard.md.example`)
+- **`data/verdicts/ledger.jsonl`** and its lanes in the PRIVATE companion, the append-only verdict
+  log (schema in the repo at `metrics/verdicts.jsonl.example`)
+- **`data/verdicts/scorecard.md`** in the PRIVATE companion, the generated calibration report
+  (schema in the repo at `metrics/scorecard.md.example`)
 - **`reference/cognitive-priors.md`**, epistemic priors that this calibration loop is designed to test
 - **`reference/judgment-rubric.md`**, the rubric whose outputs populate verdicts.jsonl
 - **`SKILL.md §Track-forward`**, entry workflow and tracking obligations

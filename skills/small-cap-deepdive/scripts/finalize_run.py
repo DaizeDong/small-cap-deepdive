@@ -22,7 +22,7 @@ output boundary deterministically:
 Usage:
     export SMALLCAP_RUN=<run-name>
     python scripts/finalize_run.py                       # finalize the active run dir
-    python scripts/finalize_run.py --input "<private-companion>/reports/smallcap/<run-name>"
+    python scripts/finalize_run.py --input "<private-companion>/data/runs/<run-name>"
     python scripts/finalize_run.py --no-rank             # skip the rank.py rebuild
 """
 from __future__ import annotations

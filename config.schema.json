@@ -9,18 +9,17 @@
     "settings": {"$ref": "#/$defs/settings"}
   },
   "x-config": {
-    "schema_version": 1,
+    "schema_version": 2,
     "skill": "small-cap-deepdive",
     "discovery": {"env": "SMALL_CAP_DEEPDIVE_CONFIG", "sibling": "small-cap-deepdive-config"},
-    "documents": {"settings": {"artifact": "config-settings"}},
+    "documents": {"settings": {"node": "settings"}},
     "env": {
-      "SMALLCAP_RUN": {"type": "string", "description": "Active run batch created by scripts/new_run.py; reports go to a subdirectory of that name under settings /runtime/output_dir."},
-      "SMALL_CAP_DEEPDIVE_DATA_DIR": {"type": "string", "description": "Selects the companion through its data/ directory; it must name the companion's exact data/ child."},
-      "CLAUDE_MACHINE_ID": {"type": "string", "description": "Names this machine's verdict lane, data/metrics/verdicts.jsonl.d/<id>.jsonl."},
+      "SMALLCAP_RUN": {"type": "string", "description": "Active run batch created by scripts/new_run.py: the folder of the runs node that every stage writes to; unset means the run named unbatched."},
+      "CLAUDE_MACHINE_ID": {"type": "string", "description": "Names this machine's verdict lane, node verdict-lanes (data/verdicts/lanes/<id>.jsonl)."},
       "CLAUDE_MACHINE_ROLE": {"type": "string", "description": "primary (the default when unset) or secondary; only the primary folds verdict lanes into the full ledger."},
-      "EDGAR_LOCAL_DATA_DIR": {"type": "string", "description": "Absolute edgartools data directory; defaults to the companion's data/edgar-cache."},
-      "EDGAR_CACHE_DIR": {"type": "string", "description": "Absolute edgartools derived cache; defaults to data/edgar-cache/derived in the companion."},
-      "EDGAR_TEST_DIR": {"type": "string", "description": "Absolute edgartools test directory; defaults to data/edgar-cache/tests in the companion."}
+      "EDGAR_LOCAL_DATA_DIR": {"type": "string", "description": "Absolute edgartools data directory; defaults to the machine-local node edgar-cache."},
+      "EDGAR_CACHE_DIR": {"type": "string", "description": "Absolute edgartools derived cache; defaults to derived/ inside the machine-local node edgar-cache."},
+      "EDGAR_TEST_DIR": {"type": "string", "description": "Absolute edgartools test directory; defaults to tests/ inside the machine-local node edgar-cache."}
     },
     "commands": {"cli": "skills/small-cap-deepdive/scripts/config_cli.py"}
   },
@@ -130,13 +129,8 @@
         "runtime": {
           "type": "object",
           "additionalProperties": false,
-          "description": "How this machine runs the pipeline and where reports land.",
+          "description": "How this machine runs the pipeline.",
           "properties": {
-            "output_dir": {
-              "type": "string", "minLength": 1, "default": "data/reports/smallcap", "x-scope": "per-machine",
-              "x-path": "companion", "x-env": "SMALLCAP_OUTPUT_DIR",
-              "description": "Report root, relative to the companion; SMALLCAP_RUN adds a per-run subdirectory."
-            },
             "python_cmd": {
               "type": "string", "minLength": 1, "default": "python", "x-scope": "per-machine",
               "x-env": "SMALLCAP_PYTHON_CMD",

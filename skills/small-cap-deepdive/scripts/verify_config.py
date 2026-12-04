@@ -32,7 +32,6 @@ def main(argv=None):
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
     if args.config_dir:
-        os.environ.pop('SMALL_CAP_DEEPDIVE_DATA_DIR', None)
         os.environ['SMALL_CAP_DEEPDIVE_CONFIG'] = args.config_dir
     checks = []
     reports_root = None
@@ -49,9 +48,9 @@ def main(argv=None):
         resolved_root = str(loaded.root)
         reports_root = str(output_root())
         check('configuration valid (config.schema.json, schema %d)' % loaded.skill.version, True)
-        check('DATA companion matches the configuration companion',
+        check('layout companion matches the configuration companion',
               Path(_companion_root()).resolve() == Path(loaded.root).resolve(),
-              'SMALL_CAP_DEEPDIVE_CONFIG and SMALL_CAP_DEEPDIVE_DATA_DIR select different companions')
+              'layout.json and config.schema.json resolve different companions')
         identity = str(setting('/sec/user_agent'))
         placeholder = re.search(r'@example\.(?:com|net|org)\b', identity, re.IGNORECASE)
         check('SEC identity configured', '@' in identity and placeholder is None,

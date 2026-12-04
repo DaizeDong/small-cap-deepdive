@@ -32,7 +32,6 @@
     "cyclical_cv_threshold": 0.25
   },
   "runtime": {
-    "output_dir": "data/reports/smallcap",
     "python_cmd": "python"
   }
 }

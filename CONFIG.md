@@ -73,8 +73,7 @@ environment variables and flags under Fields override a value without touching t
 | `/valuation/cap_rate_high` | number | `0.12` | shared | `SMALLCAP_CAP_RATE_HIGH` | High NAV cap rate, the conservative end of the equity band. |
 | `/valuation/normalize_years` | integer | `5` | shared | `SMALLCAP_NORMALIZE_YEARS` | Trailing years averaged when a cyclical company's earnings are normalized. |
 | `/valuation/cyclical_cv_threshold` | number | `0.25` | shared | `SMALLCAP_CYCLICAL_CV_THRESHOLD` | EBITDA coefficient of variation above which a company is treated as cyclical and normalized. |
-| `/runtime` | group | always active | | | How this machine runs the pipeline and where reports land. |
-| `/runtime/output_dir` | string | `"data/reports/smallcap"` | per-machine | `SMALLCAP_OUTPUT_DIR` | Report root, relative to the companion; SMALLCAP_RUN adds a per-run subdirectory. Path: companion. |
+| `/runtime` | group | always active | | | How this machine runs the pipeline. |
 | `/runtime/python_cmd` | string | `"python"` | per-machine | `SMALLCAP_PYTHON_CMD` | Interpreter run_theme.py uses for its discover and cheap-pass stages. |
 
 - `/sec/user_agent`: SEC requires a declared identity and answers 403 to a blank or malformed one. It is personal data, so set it only in the private companion or the launcher's environment; there is no default and an example value is never used. Synthetic example: `"AcmeCorp user1@example.com"`.
@@ -98,17 +97,17 @@ No secrets are declared.
 <!-- generated:config-env -->
 | Variable | Type | Description |
 |---|---|---|
-| `SMALLCAP_RUN` | string | Active run batch created by scripts/new_run.py; reports go to a subdirectory of that name under settings /runtime/output_dir. |
-| `SMALL_CAP_DEEPDIVE_DATA_DIR` | string | Selects the companion through its data/ directory; it must name the companion's exact data/ child. |
-| `CLAUDE_MACHINE_ID` | string | Names this machine's verdict lane, data/metrics/verdicts.jsonl.d/<id>.jsonl. |
+| `SMALLCAP_RUN` | string | Active run batch created by scripts/new_run.py: the folder of the runs node that every stage writes to; unset means the run named unbatched. |
+| `CLAUDE_MACHINE_ID` | string | Names this machine's verdict lane, node verdict-lanes (data/verdicts/lanes/<id>.jsonl). |
 | `CLAUDE_MACHINE_ROLE` | string | primary (the default when unset) or secondary; only the primary folds verdict lanes into the full ledger. |
-| `EDGAR_LOCAL_DATA_DIR` | string | Absolute edgartools data directory; defaults to the companion's data/edgar-cache. |
-| `EDGAR_CACHE_DIR` | string | Absolute edgartools derived cache; defaults to data/edgar-cache/derived in the companion. |
-| `EDGAR_TEST_DIR` | string | Absolute edgartools test directory; defaults to data/edgar-cache/tests in the companion. |
+| `EDGAR_LOCAL_DATA_DIR` | string | Absolute edgartools data directory; defaults to the machine-local node edgar-cache. |
+| `EDGAR_CACHE_DIR` | string | Absolute edgartools derived cache; defaults to derived/ inside the machine-local node edgar-cache. |
+| `EDGAR_TEST_DIR` | string | Absolute edgartools test directory; defaults to tests/ inside the machine-local node edgar-cache. |
 <!-- /generated:config-env -->
 
 ## Versions
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json: the flat root config.json becomes config/settings.json grouped into sec, universe, sources, valuation and runtime; values copied from the old example template are dropped, and a legacy companion that never set output_dir keeps reports/smallcap.
+- Schema 2 (layout): Adopt layout.json: research batches move from data/reports/smallcap to the runs node (data/runs), the verdict ledger, lanes and scorecard to data/verdicts, and the SEC cache to the machine-local root; settings /runtime/output_dir and SMALL_CAP_DEEPDIVE_DATA_DIR are retired because the layout fixes where runs live. A byte-identical imported copy of the ledger and scorecard, the superseded storage receipt, old history bundles and retired source residue are deleted; the companion's Git history keeps them.
 <!-- /generated:config-versions -->
