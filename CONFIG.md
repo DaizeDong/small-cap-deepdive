@@ -15,7 +15,7 @@ only, so every value left out takes the default listed under Fields. Settings th
 (`/sec/user_agent`) can instead come from `SMALLCAP_SEC_USER_AGENT` in the launcher's environment.
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `SMALL_CAP_DEEPDIVE_CONFIG`, then `SMALL_CAP_DEEPDIVE_DATA_DIR` when it ends in `data`, then a proven sibling `small-cap-deepdive-config`.
+Discovery: `--config-dir`, then `SMALL_CAP_DEEPDIVE_CONFIG`, then a proven sibling `small-cap-deepdive-config`; `SMALL_CAP_DEEPDIVE_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/small-cap-deepdive/scripts/config_cli.py init --config-dir <private-clone>
