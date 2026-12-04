@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [3.0.0] - 2026-12-04
+
+### Changed
+
+- The private companion follows `layout.json`, a described tree: research batches live in the `runs` node (`data/runs/<run>`), the verdict ledger, per-machine lanes and scorecard in `data/verdicts/`, and the SEC response cache in the machine-local root. Code reaches every file by node address through `fleet_guards.runtime.layout`.
+- Research without `SMALLCAP_RUN` writes to the run named `unbatched` instead of the runs root.
+- New run manifests record the companion-relative runs path; resume no longer compares an absolute root.
+
+### Removed
+
+- `settings /runtime/output_dir` and `SMALLCAP_OUTPUT_DIR`: the layout fixes where runs live.
+- `SMALL_CAP_DEEPDIVE_DATA_DIR`: select the companion with `SMALL_CAP_DEEPDIVE_CONFIG`.
+- `storage.contract.json`, replaced by `layout.json`.
+
+### Upgrade
+
+Config schema 2. Pause recording on every machine, install this release, then run `python skills/small-cap-deepdive/scripts/config_cli.py migrate` and `--apply` in the companion, regenerate its README with skill-smith's `companion_readme.py`, and commit.
+
 ## [2.0.2] - 2026-12-02
 
 ### Added
