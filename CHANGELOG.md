@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here (Keep a Changelog style).
 
+## [3.1.0] - 2026-12-06
+
+- Install the plugin from its own Claude Code marketplace. The skill and marketplace descriptions now cover English and Chinese research requests.
+- Compare the starting points and research outputs of three alternatives in either README, with links to each project's documentation.
+
 ## [3.0.2] - 2026-12-04
 
 ### Fixed
