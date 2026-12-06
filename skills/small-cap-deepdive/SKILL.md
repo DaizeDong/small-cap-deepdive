@@ -1,6 +1,6 @@
 ---
 name: small-cap-deepdive
-description: "Use to research neglected small-cap/microcap US equities by THEME or TICKER: SEC-filing universe, de-risk, falsifiable deep-dive DD, rank. NOT large-cap/quant/trading."
+description: "Researches US small-cap and microcap stocks from SEC filings. Use for “screen small caps by theme”, “do due diligence on this ticker”, or “读 SEC 文件，查这只美股小盘股的风险”。"
 allowed-tools: Read, Glob, Grep, Bash, Agent, Skill, WebSearch, WebFetch
 ---
 
@@ -152,9 +152,9 @@ machine-local SEC cache) is a node of the repository's `layout.json`.
 
 ## Data-Source Reuse
 
-EDGAR (full-text search, XBRL, Form 4) is primary for filing data, through `edgartools` with a
-User-Agent on every request and at most 10 requests per second. yfinance and OpenInsider are
-free, fragile convenience layers; label them in reports. When `market-intel` is installed, read
+Use EDGAR for filing text and XBRL financials, with a User-Agent on every request and at most
+10 requests per second. Label OpenInsider as the source for insider trade data and yfinance for
+market data when used. When `market-intel` is installed, read
 its source catalog for qualitative context and X sentiment and call the underlying tools
 directly; never invoke it as a skill. Record any unavailable optional source. Routing, rate
 limits, blind spots and the no-recursion rule: [data sources](reference/data-sources.md).

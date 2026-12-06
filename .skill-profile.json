@@ -2,6 +2,9 @@
   "schema_version": 1,
   "creator_language": "zh-CN",
   "selected": {
+    "alternatives.json": {
+      "why": "readers choose a research tool by their starting point and the output they need"
+    },
     "ROADMAP.md": {
       "why": "committed public work on evidence, insider data, catalysts, recall and calibration"
     },

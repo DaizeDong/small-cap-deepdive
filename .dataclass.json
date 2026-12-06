@@ -102,6 +102,8 @@
   ],
   "_data_home": "The PRIVATE small-cap-deepdive-config companion beside this repository (override with $SMALL_CAP_DEEPDIVE_CONFIG); layout.json names every node and fleet_guards.runtime.layout resolves it, with no in-repo or home-directory fallback. Research batches go to data/runs/<run>; new verdicts go to data/verdicts/lanes/<CLAUDE_MACHINE_ID>.jsonl (for example node-a.jsonl), one lane per machine, folded into data/verdicts/ledger.jsonl by the next ledger rewrite.",
   "tool": [
+    ".claude-plugin/marketplace.json",
+    "alternatives.json",
     "docs/diagrams/workflow-en.dot",
     "docs/diagrams/workflow-en.png"
   ]

@@ -1,0 +1,52 @@
+{
+  "checked": "2026-12-06",
+  "criteria": [
+    {"id": "input", "label": {"en": "Starting Point", "zh-CN": "从什么入手"}},
+    {"id": "output", "label": {"en": "Research Output", "zh-CN": "能拿到什么"}}
+  ],
+  "projects": [
+    {
+      "name": "small-cap-deepdive",
+      "url": "skills/small-cap-deepdive/SKILL.md",
+      "self": true,
+      "values": {
+        "input": {"en": "One US small-cap ticker, a theme, spinoffs or clusters of insider purchases", "zh-CN": "一只美股小盘股、一个主题、分拆上市或多名内部人集中买入"},
+        "output": {"en": "Filing risks and reasons to stop, or a company report with valuation and counterevidence. Scored reports can be ranked.", "zh-CN": "先列出披露的风险。触发淘汰条件就说明原因，通过后再写估值和反证。已评分的报告可以排序。"}
+      }
+    },
+    {
+      "name": "SEC Diligence",
+      "url": "https://github.com/g-denn/sec-diligence#what-makes-it-useful",
+      "values": {
+        "input": {"en": "An issuer and its SEC identifier (CIK), a filing link or an accession number", "zh-CN": "公司名称和 SEC 识别码（CIK），或一份申报文件的链接或编号"},
+        "output": {"en": "A cited ledger that distinguishes disclosed facts, analyst inferences and open questions", "zh-CN": "逐项注明出处，分清公司披露的事实、分析者的推断和仍待核实的问题"}
+      }
+    },
+    {
+      "name": "sekd",
+      "url": "https://github.com/Amezco-Group-LLC/sekd#what-it-does",
+      "values": {
+        "input": {"en": "A US stock ticker entered in the terminal", "zh-CN": "在终端输入一只美股的代码"},
+        "output": {"en": "A dilution risk report with changes in shares outstanding, shelf registrations and at-the-market offerings", "zh-CN": "股权稀释风险报告，列出流通在外股数的变化、储架注册和按市价增发情况"}
+      }
+    },
+    {
+      "name": "Analyst Kit",
+      "url": "https://github.com/mohitjandwani/analyst-kit#whats-inside",
+      "values": {
+        "input": {"en": "A stock for the single-company workflow or a trend for the thematic investing workflow", "zh-CN": "选一只股票做公司研究，或选一个趋势做主题研究"},
+        "output": {"en": "An investment thesis, valuation and catalysts for one company, or a map of a theme's value chain and beneficiaries", "zh-CN": "研究个股时梳理投资理由、估值和催化因素，研究主题时梳理价值链及受益方"}
+      }
+    }
+  ],
+  "measured": [
+    {
+      "date": "2026-12-06",
+      "result": {
+        "en": "Claude Code 2.1.337 installed and enabled the plugin from a local checkout in a fresh configuration. From the repository root, run `claude plugin install small-cap-deepdive --marketplace ./`.",
+        "zh-CN": "在全新的配置中，Claude Code 2.1.337 从本地仓库安装并启用了插件。可在仓库根目录运行 `claude plugin install small-cap-deepdive --marketplace ./` 复现。"
+      },
+      "evidence": ".claude-plugin/marketplace.json"
+    }
+  ]
+}

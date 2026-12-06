@@ -1,7 +1,7 @@
 {
   "name": "small-cap-deepdive",
   "version": "3.0.2",
-  "description": "Research neglected small-cap US equities by theme, ticker or event from SEC filings: mechanical de-risk, falsifiable deep-dive, ranking. Not large-cap, quant or trading.",
+  "description": "Researches US small-cap and microcap stocks from SEC filings. Use for “screen small caps by theme”, “do due diligence on this ticker”, or “读 SEC 文件，查这只美股小盘股的风险”。",
   "author": {
     "name": "DaizeDong"
   },
@@ -12,7 +12,8 @@
     "equity-research",
     "stock-analysis",
     "small-cap",
-    "finance",
+    "microcap",
+    "sec-edgar",
     "due-diligence",
     "sec-filings",
     "value-investing",

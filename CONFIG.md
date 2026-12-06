@@ -7,8 +7,10 @@ To upgrade a companion after a release, run `python skills/small-cap-deepdive/sc
 ## First Setup
 
 Configuration and every real run live in a PRIVATE Git repository beside this one, never here.
-Create an empty private repository, clone it, and install `requirements.txt` (which includes
-`jsonschema`) and the companion resolver (`pip install -e "$(git config --get fleet.guards)"`).
+Create an empty private repository and clone it. From the plugin root, run
+`python -m pip install -r requirements.txt`. Install the companion resolver from a local
+[fleet-guards checkout](https://github.com/DaizeDong/fleet-guards) with
+`python -m pip install -e <path-to-fleet-guards>`.
 Then initialize the clone, set the one required value and check readiness. `config_cli.py` is the
 only writer of configuration; the research scripts only read it, and the file holds overrides
 only, so every value left out takes the default listed under Fields. Settings that identify you

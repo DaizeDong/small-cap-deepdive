@@ -4,9 +4,11 @@
 **English** | [简体中文](README_CN.md)
 <!-- /generated:languages -->
 
-A Claude Code skill that researches neglected small-cap and microcap US equities from SEC filings:
-it builds a candidate universe by theme, ticker or event, screens filing risks mechanically, and
-prepares falsifiable company reports for human due diligence.
+A Claude Code skill for investors doing due diligence on US small-cap and microcap stocks from SEC filings.
+
+Start with a ticker to check filing risks. If it passes, the company report covers valuation and
+evidence against the investment thesis. For a ranked shortlist, start with a theme, spinoffs or
+clusters of insider purchases.
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -19,37 +21,49 @@ prepares falsifiable company reports for human due diligence.
 
 ![Workflow](docs/diagrams/workflow-en.png)
 
-## What It Is and Is Not
+## How It Screens Candidates
 
-It is a de-risk scanner with a disciplined judgment layer. Deterministic Python retrieves EDGAR
-full-text search, XBRL financials, Form 4 insider trades and disclosure events, applies
-kill-flags (going concern, death-spiral convertibles, material weakness, concentration) and
-computes valuation and a mechanical `buy_eligible` gate. The model then applies a written rubric
-with base rates and forced disconfirmation. Zero buys is a valid result.
+Python checks filings for going-concern warnings, convertible financing risks, material weaknesses
+and customer concentration. It calculates valuation and records which risks block a BUY rating.
+For candidates that pass the screen, the agent weighs the evidence against base rates and searches
+for facts that would overturn the thesis. A screen can finish with zero BUY ratings.
 
 It is not large-cap or sell-side coverage, factor or quant screening, a trading signal, or an
 execution tool, and its ratings are not a proven predictive edge. The reasons behind this split,
 and the alternatives it rejects, are in [PHILOSOPHY.md](PHILOSOPHY.md).
 
+## Alternatives
+
+<!-- generated:comparison -->
+| Project | Starting Point | Research Output |
+|---|---|---|
+| **[small-cap-deepdive](skills/small-cap-deepdive/SKILL.md)** | One US small-cap ticker, a theme, spinoffs or clusters of insider purchases | Filing risks and reasons to stop, or a company report with valuation and counterevidence. Scored reports can be ranked. |
+| [SEC Diligence](https://github.com/g-denn/sec-diligence#what-makes-it-useful) | An issuer and its SEC identifier (CIK), a filing link or an accession number | A cited ledger that distinguishes disclosed facts, analyst inferences and open questions |
+| [sekd](https://github.com/Amezco-Group-LLC/sekd#what-it-does) | A US stock ticker entered in the terminal | A dilution risk report with changes in shares outstanding, shelf registrations and at-the-market offerings |
+| [Analyst Kit](https://github.com/mohitjandwani/analyst-kit#whats-inside) | A stock for the single-company workflow or a trend for the thematic investing workflow | An investment thesis, valuation and catalysts for one company, or a map of a theme's value chain and beneficiaries |
+
+Project documentation checked on 2026-12-06.
+
+- Claude Code 2.1.337 installed and enabled the plugin from a local checkout in a fresh configuration. From the repository root, run `claude plugin install small-cap-deepdive --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+<!-- /generated:comparison -->
+
 ## Install
 
 <!-- generated:install -->
 ```text
-/plugin install github:DaizeDong/small-cap-deepdive
+/plugin install small-cap-deepdive --marketplace DaizeDong/small-cap-deepdive
+```
+
+```bash
+npx skills add DaizeDong/small-cap-deepdive
 ```
 <!-- /generated:install -->
 
-Then install the dependencies and create the PRIVATE companion that holds your configuration
-and every real run:
-
-```bash
-pip install -r requirements.txt
-pip install -e "$(git config --get fleet.guards)"   # companion resolver
-```
-
-[CONFIG.md](CONFIG.md#first-setup) covers the companion, the one required setting
-(`settings /sec/user_agent`, which SEC requires on every request), every optional setting with
-its default, and the readiness check.
+Run the research scripts from a full plugin installation or repository checkout. They load
+`layout.json` and `config.schema.json` from its root. If your installer copies only the skill
+folder, use the scripts in a full checkout. First-time setup requires Python dependencies,
+fleet-guards, a private Git repository for research outputs and an SEC User-Agent.
+Follow [First Setup](CONFIG.md#first-setup).
 
 ## Use
 
