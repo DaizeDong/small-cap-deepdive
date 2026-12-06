@@ -37,7 +37,7 @@ Python 脚本检查公司能否持续经营、可转债融资条款、重大内�
 
 资料核对日期为 2026-12-06，项目链接指向各自的说明。
 
-- 在全新的配置中，Claude Code 2.1.337 从本地仓库安装并启用了插件。可在仓库根目录运行 `claude plugin install small-cap-deepdive --marketplace ./` 复现。 (2026-12-06, [证据](.claude-plugin/marketplace.json))
+- 在全新的配置中，Claude Code 2.1.337 从本地仓库安装并启用了插件。可在仓库根目录运行 `claude plugin install small-cap-deepdive --marketplace ./` 复现。 (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## 安装

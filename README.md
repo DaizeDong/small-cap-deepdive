@@ -44,7 +44,7 @@ and the alternatives it rejects, are in [PHILOSOPHY.md](PHILOSOPHY.md).
 
 Project documentation checked on 2026-12-06.
 
-- Claude Code 2.1.337 installed and enabled the plugin from a local checkout in a fresh configuration. From the repository root, run `claude plugin install small-cap-deepdive --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+- Claude Code 2.1.337 installed and enabled the plugin from a local checkout in a fresh configuration. From the repository root, run `claude plugin install small-cap-deepdive --marketplace ./`. (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## Install
